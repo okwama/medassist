@@ -1,21 +1,40 @@
 @theme {
+    /* BRAND ACADEMY COLORS (Aligned with Logo) */
+    --color-brand-navy-950: #061527;
+    --color-brand-navy-900: #0B213F;
+    --color-brand-navy-800: #122F55;
+    --color-brand-navy-700: #1B3F6E;
+    --color-brand-navy-100: #E2EBF5;
+    --color-brand-navy-50: #F0F5FA;
+
+    --color-brand-teal-900: #004D4F;
+    --color-brand-teal-700: #007A7C;
+    --color-brand-teal-600: #008E90;
+    --color-brand-teal-500: #00A3A3;
+    --color-brand-teal-400: #00BFBF;
+    --color-brand-teal-100: #D0F2F2;
+    --color-brand-teal-50: #EFFBFB;
+
+    --color-brand-gold-500: #D4AF37;
+    --color-brand-gold-100: #FDF8E7;
+
     /* CLIENT CUSTOM COLORS */
     --color-client-bg: #FFFFFF;
     --color-client-card: #f8fafc;
     --color-client-input: #f1f5f9;
-    --color-client-accent: #00A3A3;
-    --color-client-accent-hover: #008282;
-    --color-client-accent-active: #008282;
-    --color-client-muted: #666666;
-    --color-client-text: #0A0A0A;
-    --color-client-light: #0A0A0A;
-    --color-client-dark: #0A0A0A;
-    --color-client-inner-bg: #e6f6f6;
-    --color-client-border: #e2e8f0;
+    --color-client-accent: #009698;
+    --color-client-accent-hover: #007A7C;
+    --color-client-accent-active: #0B213F;
+    --color-client-muted: #64748B;
+    --color-client-text: #0F172A;
+    --color-client-light: #0F172A;
+    --color-client-dark: #0B213F;
+    --color-client-inner-bg: #EFFBFB;
+    --color-client-border: #E2E8F0;
 
     /* FONT FAMILY */
-    --font-body: var(--font-inter, "Inter"), -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-    --font-display: var(--font-inter, "Inter"), -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    --font-body: var(--font-manrope, "Manrope"), -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    --font-display: var(--font-manrope, "Manrope"), -apple-system, "Segoe UI", sans-serif;
     --font-mono: ui-monospace, "Roboto Mono", SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 
     /* FONT SIZE */

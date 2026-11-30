@@ -74,6 +74,8 @@ export default function AdminLoginPage() {
             onChange={(v) => setUsername(v)}
             isDisabled={isLoading}
             isRequired
+            autoComplete="username"
+            name="username"
           />
 
           <Input
@@ -86,6 +88,8 @@ export default function AdminLoginPage() {
             onChange={(v) => setPassword(v)}
             isDisabled={isLoading}
             isRequired
+            autoComplete="current-password"
+            name="password"
           />
 
           <Button

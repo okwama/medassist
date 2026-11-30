@@ -13,6 +13,7 @@ import {
   BarChartSquare02,
   Shield01,
   Settings01,
+  CheckCircle,
 } from '@untitledui/icons'
 import { Button } from '@/components/base/buttons/button'
 import { Input } from '@/components/base/input/input'
@@ -177,6 +178,7 @@ export default function AdminDashboard() {
 
   const navItems = [
     { label: 'Student Enrollments', href: '/admin/dashboard', icon: Users01 },
+    { label: 'Student Reviews',      href: '/admin/testimonials', icon: CheckCircle },
     { label: 'Transaction History', href: '/admin/transactions', icon: RefreshCw01 },
     { label: 'Analytics & Reports',  href: '/admin/analytics',  icon: BarChartSquare02 },
     { label: 'Admin Users',          href: '/admin/users',      icon: Shield01 },

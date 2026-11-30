@@ -18,9 +18,15 @@ export async function middleware(req: NextRequest) {
     }
 
     try {
-      const secret = new TextEncoder().encode(
-        process.env.ADMIN_JWT_SECRET || 'supersecretkey32chars1234567890'
-      )
+      const secretKey = process.env.ADMIN_JWT_SECRET
+      if (!secretKey) {
+        console.error('[SECURITY CRITICAL] ADMIN_JWT_SECRET is not configured!')
+        if (isApiRequest) {
+          return NextResponse.json({ error: 'Server authentication misconfigured' }, { status: 500 })
+        }
+        return NextResponse.redirect(new URL('/admin', req.url))
+      }
+      const secret = new TextEncoder().encode(secretKey)
       await jwtVerify(token, secret)
     } catch (err) {
       if (isApiRequest) {

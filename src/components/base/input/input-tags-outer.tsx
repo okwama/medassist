@@ -167,6 +167,9 @@ export const InputTagsOuter = ({
 
     const handleInputKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
         if (event.key === "Enter") {
+            if (event.nativeEvent.isComposing || event.keyCode === 229) {
+                return;
+            }
             event.preventDefault();
             if (addTag(inputValue)) {
                 setInputValue("");

@@ -1,14 +1,19 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getPaymentByReference } from '@/lib/db'
+import { getPaymentByReference, initDb } from '@/lib/db'
 
 export async function GET(req: NextRequest) {
   try {
-    const reference = req.nextUrl.searchParams.get('ref')
+    const reference = (
+      req.nextUrl.searchParams.get('ref') ||
+      req.nextUrl.searchParams.get('reference') ||
+      ''
+    ).trim()
 
     if (!reference) {
       return NextResponse.json({ error: 'Missing reference parameter' }, { status: 400 })
     }
 
+    await initDb()
     const record = await getPaymentByReference(reference)
 
     if (!record) {
@@ -16,9 +21,11 @@ export async function GET(req: NextRequest) {
     }
 
     return NextResponse.json({
+      reference: record.reference,
       status: record.status,
       name: record.name,
       email: record.email,
+      course: record.course,
       amount: record.amount,
       receipt_number: record.receipt_number,
     })

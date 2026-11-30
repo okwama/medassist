@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import {
+  confirmPaymentAtomically,
   getAllPayments,
   getPaymentStats,
   getPaymentByReference,
@@ -39,18 +40,18 @@ export async function PATCH(req: NextRequest) {
       return NextResponse.json({ error: 'Payment record not found' }, { status: 404 })
     }
 
-    const receipt = status === 'success' ? receiptNumber ?? payment.reference : undefined
-    await updatePaymentStatus(reference, status, receipt)
-
     if (status === 'success') {
-      const updated = await getPaymentByReference(reference)
-      if (updated) {
+      const receipt = receiptNumber ?? payment.receipt_number ?? payment.reference
+      const { transitioned, record } = await confirmPaymentAtomically(reference, receipt)
+      if (transitioned && record) {
         await Promise.allSettled([
-          sendStudentEmail(updated),
-          sendClientNotification(updated),
-          appendToSheet(updated),
+          sendStudentEmail(record),
+          sendClientNotification(record),
+          appendToSheet(record),
         ])
       }
+    } else {
+      await updatePaymentStatus(reference, status, receiptNumber)
     }
 
     return NextResponse.json({ success: true })

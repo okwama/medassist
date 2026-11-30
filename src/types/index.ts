@@ -25,6 +25,18 @@ export interface PaymentRecord {
   paid_at?: Date
 }
 
+export interface Testimonial {
+  id?: number
+  name: string
+  cohort: string
+  role: string
+  rating: number
+  review: string
+  avatar_url?: string
+  is_approved: boolean
+  created_at?: string
+}
+
 export interface DarajaAuthResponse {
   access_token: string
   expires_in: string

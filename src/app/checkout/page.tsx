@@ -1,110 +1,181 @@
 "use client"
 
-import { useState, useEffect } from 'react'
-import { useRouter } from 'next/navigation'
-import { Button } from '@/components/base/buttons/button'
-import { Input } from '@/components/base/input/input'
-import { NativeSelect } from '@/components/base/select/select-native'
+import { useState, useEffect, useRef } from "react"
+import { useRouter } from "next/navigation"
+import Link from "next/link"
+import { KinfieldNavbar } from "@/components/navigation/kinfield-navbar"
+import { KinfieldFooter } from "@/components/navigation/kinfield-footer"
+import { KinfieldButton } from "@/components/base/buttons/kinfield-button"
+import { MaterialIcon } from "@/components/base/icon/material-icon"
 
 const studyLevels = [
-  { id: 'Certificate', label: 'Certificate' },
-  { id: 'Diploma', label: 'Diploma' },
-  { id: 'Degree', label: 'Degree' },
-  { id: 'Masters', label: 'Masters' },
-  { id: 'PhD', label: 'PhD' },
-  { id: 'Working Professional', label: 'Working Professional' },
+  { id: "Certificate", label: "Certificate" },
+  { id: "Diploma", label: "Diploma" },
+  { id: "Degree", label: "Degree" },
+  { id: "Masters", label: "Masters" },
+  { id: "PhD", label: "PhD" },
+  { id: "Working Professional", label: "Working Professional" },
 ]
 
 const referralOptions = [
-  { id: 'Instagram', label: 'Instagram' },
-  { id: 'TikTok', label: 'TikTok' },
-  { id: 'Referred by a friend', label: 'Referred by a friend' },
-  { id: 'University', label: 'University' },
-  { id: 'Other', label: 'Other' },
+  { id: "Instagram", label: "Instagram" },
+  { id: "TikTok", label: "TikTok" },
+  { id: "Referred by a friend", label: "Referred by a friend" },
+  { id: "University", label: "University / Campus" },
+  { id: "Other", label: "Other" },
 ]
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const PHONE_REGEX = /^(?:(?:\+?254|0)(?:7|1)\d{8}|\+[1-9]\d{6,14})$/
+
+type FieldKey = "name" | "email" | "phone" | "county" | "referral"
 
 export default function CheckoutPage() {
   const router = useRouter()
-  const [step, setStep] = useState(1)
-  const [courseName, setCourseName] = useState('Medical Course')
-  const [courseDuration, setCourseDuration] = useState('6 Weeks · Sat & Sun')
-  const [courseStartDate, setCourseStartDate] = useState('15 August 2026')
+  const [step, setStep] = useState<1 | 2>(1)
+
+  // Dynamic course settings
+  const [courseName, setCourseName] = useState("Medical Virtual Assistant Programme")
+  const [courseDuration, setCourseDuration] = useState("6 Weeks · Sat & Sun")
+  const [courseStartDate, setCourseStartDate] = useState("15 August 2026")
   const [coursePrice, setCoursePrice] = useState(8000)
   const [lightweightMode, setLightweightMode] = useState(false)
-  
-  // Step 1 Form Data
-  const [name, setName] = useState('')
-  const [email, setEmail] = useState('')
-  const [phone, setPhone] = useState('')
-  const [county, setCounty] = useState('')
-  const [studyLevel, setStudyLevel] = useState('Working Professional')
-  const [referral, setReferral] = useState('')
-  
-  // State Management
+
+  // Student form fields
+  const [name, setName] = useState("")
+  const [email, setEmail] = useState("")
+  const [phone, setPhone] = useState("")
+  const [county, setCounty] = useState("")
+  const [studyLevel, setStudyLevel] = useState("Working Professional")
+  const [referral, setReferral] = useState("")
+
+  // Validation & submission state
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<FieldKey, string>>>({})
+  const [touched, setTouched] = useState<Partial<Record<FieldKey, boolean>>>({})
+  const [formError, setFormError] = useState("")
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [error, setError] = useState('')
+
+  // Refs for accessible focus management across steps and validation errors
+  const step1HeadingRef = useRef<HTMLHeadingElement>(null)
+  const step2HeadingRef = useRef<HTMLHeadingElement>(null)
+  const nameInputRef = useRef<HTMLInputElement>(null)
+  const emailInputRef = useRef<HTMLInputElement>(null)
+  const phoneInputRef = useRef<HTMLInputElement>(null)
+  const countyInputRef = useRef<HTMLInputElement>(null)
+  const referralSelectRef = useRef<HTMLSelectElement>(null)
 
   useEffect(() => {
     const loadSettings = async () => {
       try {
-        const res = await fetch('/api/public/settings')
+        const res = await fetch("/api/public/settings")
         if (!res.ok) return
 
         const data = await res.json()
-        setCourseName(data.courseName || 'Medical Course')
-        setCourseDuration(data.courseDuration || '6 Weeks · Sat & Sun')
-        setCourseStartDate(data.courseStartDate || '15 August 2026')
+        setCourseName(data.courseName || "Medical Virtual Assistant Programme")
+        setCourseDuration(data.courseDuration || "6 Weeks · Sat & Sun")
+        setCourseStartDate(data.courseStartDate || "15 August 2026")
         setCoursePrice(Number(data.coursePrice || 8000))
         setLightweightMode(Boolean(data.lightweightMode))
       } catch (err) {
-        console.error('Failed to load public settings', err)
+        console.error("Failed to load public settings", err)
       }
     }
 
     loadSettings()
   }, [])
 
-  // Form Validations
-  const validateStep1 = () => {
-    if (!name.trim()) return 'Full Name is required'
-    if (!email.trim() || !/\S+@\S+\.\S+/.test(email)) return 'A valid Email is required'
-    
-    const cleanPhone = phone.trim().replace(/\s+/g, '')
-    const kenyanPhoneRegex = /^(?:254|\+254|0)?(7|1)\d{8}$/
-    if (!cleanPhone || !kenyanPhoneRegex.test(cleanPhone)) {
-      return 'Please enter a valid Kenyan phone number (e.g. 07XXXXXXXX)'
+  const validateField = (key: FieldKey, value: string): string => {
+    const trimmed = value.trim()
+    switch (key) {
+      case "name":
+        return trimmed.length >= 2 ? "" : "Enter your full name as it should appear on your certificate."
+      case "email":
+        return EMAIL_REGEX.test(trimmed) ? "" : "Enter a valid email address (e.g. jane@example.com)."
+      case "phone": {
+        const cleanPhone = trimmed.replace(/[\s()-]+/g, "")
+        return PHONE_REGEX.test(cleanPhone)
+          ? ""
+          : "Enter a valid Kenyan mobile number (07XXXXXXXX) or international format (+254...)."
+      }
+      case "county":
+        return trimmed ? "" : "Enter your county or city."
+      case "referral":
+        return trimmed ? "" : "Select how you heard about MedAssist Academy."
     }
-    
-    if (!county.trim()) return 'County is required'
-    if (!referral) return 'Please select how you heard about us'
-    return null
   }
 
-  const handleNext = () => {
-    const err = validateStep1()
-    if (err) {
-      setError(err)
+  const handleBlur = (key: FieldKey, value: string) => {
+    if (!touched[key]) return
+    const err = validateField(key, value)
+    setFieldErrors((prev) => ({ ...prev, [key]: err || undefined }))
+  }
+
+  const clearFieldErrorOnInput = (key: FieldKey, value: string) => {
+    setTouched((prev) => ({ ...prev, [key]: true }))
+    if (fieldErrors[key] && !validateField(key, value)) {
+      setFieldErrors((prev) => ({ ...prev, [key]: undefined }))
+    }
+    if (formError) setFormError("")
+  }
+
+  const handleContinueToReview = (e: React.FormEvent) => {
+    e.preventDefault()
+    setFormError("")
+
+    const values: Record<FieldKey, string> = { name, email, phone, county, referral }
+    const nextErrors: Partial<Record<FieldKey, string>> = {}
+    const order: FieldKey[] = ["name", "email", "phone", "county", "referral"]
+
+    for (const k of order) {
+      const msg = validateField(k, values[k])
+      if (msg) nextErrors[k] = msg
+    }
+
+    setTouched({ name: true, email: true, phone: true, county: true, referral: true })
+    setFieldErrors(nextErrors)
+
+    const firstInvalid = order.find((k) => Boolean(nextErrors[k]))
+    if (firstInvalid) {
+      const refMap = {
+        name: nameInputRef,
+        email: emailInputRef,
+        phone: phoneInputRef,
+        county: countyInputRef,
+        referral: referralSelectRef,
+      }
+      refMap[firstInvalid].current?.focus()
       return
     }
-    setError('')
+
     setStep(2)
+    requestAnimationFrame(() => {
+      step2HeadingRef.current?.focus()
+    })
   }
 
-  // STK Push Trigger
+  const handleBackToDetails = () => {
+    setFormError("")
+    setStep(1)
+    requestAnimationFrame(() => {
+      step1HeadingRef.current?.focus()
+    })
+  }
+
   const handlePay = async (e: React.FormEvent) => {
     e.preventDefault()
-    setError('')
+    if (isSubmitting) return
+    setFormError("")
     setIsSubmitting(true)
 
     try {
-      const res = await fetch('/api/initiate', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const res = await fetch("/api/paystack/initialize", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name,
-          email,
-          phone,
-          county,
+          name: name.trim(),
+          email: email.trim(),
+          phone: phone.trim(),
+          county: county.trim(),
           studyLevel,
           referral,
         }),
@@ -112,256 +183,526 @@ export default function CheckoutPage() {
 
       const data = await res.json()
       if (!res.ok) {
-        throw new Error(data?.error || 'Failed to create payment record')
+        throw new Error(data?.error || "Failed to initialize payment.")
       }
 
-      const reference = data.reference
-      if (!reference) {
-        throw new Error('Missing payment reference from server')
+      const authUrl = data.authorization_url
+      if (!authUrl) {
+        throw new Error("Missing payment authorization link from Paystack.")
       }
 
-      const selarLink = 'https://selar.com/7447833287'
-      window.open(selarLink, '_blank')
-      router.push(`/success?ref=${encodeURIComponent(reference)}`)
+      // Full-page navigation avoids popup blockers across mobile and in-app browsers
+      window.location.assign(authUrl)
     } catch (err: any) {
-      console.error(err)
-      setError(err.message || 'Unable to proceed to payment')
+      console.error("[checkout error]:", err)
+      setFormError(err.message || "Unable to proceed to payment. Please try again.")
       setIsSubmitting(false)
     }
   }
 
+  const inputBaseClass =
+    "w-full min-h-[48px] px-4 py-3 rounded bg-white border text-base text-[#0B213F] placeholder:text-gray-400 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#009698]"
+
   return (
-    <div className="font-sans antialiased text-[#0A0A0A] bg-white min-h-screen flex flex-col">
-      <link
-        rel="stylesheet"
-        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
-      />
-      {/* Navigation Header */}
-      <header className="sticky top-0 bg-white border-b border-gray-100 shadow-sm z-50">
-        <nav className="max-w-[1200px] mx-auto flex justify-between items-center p-4 px-8">
-          <a
-            href="/"
-            className="text-2xl font-bold text-[#00A3A3] flex items-center gap-2"
-            onClick={(e) => {
-              e.preventDefault()
-              router.push('/')
-            }}
-          >
-            <i className="fa-solid fa-user-nurse"></i> MedAssist
-          </a>
-          <ul className="flex gap-8 items-center">
-            <li>
-              <a
-                href="/"
-                className="font-semibold text-[#0A0A0A] hover:text-[#00A3A3] transition-colors py-2 block"
-                onClick={(e) => {
-                  e.preventDefault()
-                  router.push('/')
-                }}
-              >
-                Back to Site
-              </a>
-            </li>
-          </ul>
-        </nav>
-      </header>
+    <div className="font-sans antialiased text-[#0B213F] bg-white min-h-screen flex flex-col">
+      <KinfieldNavbar onEnrollClick={() => router.push("/checkout")} />
 
-      {/* Main Content Area */}
-      <div className="flex-grow flex flex-col items-center justify-center p-4 bg-gray-50 py-16">
-        {/* Wrapper */}
-        <div className="w-full max-w-[440px] space-y-6">
-          
-          {/* Back to Home Button */}
-          <div className="px-2">
-            <button
-              onClick={() => router.push('/')}
-              className="text-xs font-semibold text-gray-500 hover:text-[#00A3A3] transition flex items-center gap-1.5"
-            >
-              <i className="fa-solid fa-arrow-left"></i> Back to Home
-            </button>
-          </div>
-
-          {/* Step Indicator Header */}
-          <div className="flex items-center justify-between px-2 text-xs font-semibold select-none">
-            <div className="flex items-center gap-1.5">
-              <span className={`flex items-center justify-center size-5 rounded-full text-[10px] ${step >= 1 ? 'bg-client-accent text-white' : 'bg-gray-200 text-gray-400'}`}>1</span>
-              <span className={step >= 1 ? 'text-client-accent' : 'text-gray-400'}>Details</span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <span className={`flex items-center justify-center size-5 rounded-full text-[10px] ${step >= 2 ? 'bg-client-accent text-white' : 'bg-gray-200 text-gray-400'}`}>2</span>
-              <span className={step >= 2 ? 'text-client-accent' : 'text-gray-400'}>Payment</span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <span className={`flex items-center justify-center size-5 rounded-full text-[10px] ${step >= 3 ? 'bg-client-accent text-white' : 'bg-gray-200 text-gray-400'}`}>3</span>
-              <span className={step >= 3 ? 'text-client-accent' : 'text-gray-400'}>Confirm</span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <span className={`flex items-center justify-center size-5 rounded-full text-[10px] ${step >= 4 ? 'bg-client-accent text-white' : 'bg-gray-200 text-gray-400'}`}>4</span>
-              <span className={step >= 4 ? 'text-client-accent' : 'text-gray-400'}>Access</span>
-            </div>
-          </div>
-
-          {/* Card Main */}
-          <div className="bg-white rounded-2xl p-6 shadow-md border border-gray-100 space-y-6">
-            {error && (
-              <div className="bg-red-50 text-red-500 p-3 rounded-lg text-xs font-medium border border-red-200">
-                {error}
-              </div>
-            )}
-
-            {step === 1 && (
-              <div className="space-y-4">
+      <main className="flex-grow bg-[#f8fbfc] border-b border-[#ebf2f5]">
+        <section className="py-12 md:py-20 px-6">
+          <div className="max-w-[1240px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+            {/* Left Column: Programme Summary & Trust Details */}
+            <aside className="lg:col-span-5 space-y-8 lg:sticky lg:top-28">
               <div>
-                <h1 className="text-xl font-bold text-client-light">Your Details</h1>
-                <p className="text-xs text-client-muted mt-1">Fill in your information to reserve your spot</p>
+                <div className="flex items-center gap-2 mb-4 text-sm font-normal text-[#0B213F]">
+                  <span className="w-1 h-1 bg-[#009698]" aria-hidden="true" />
+                  <span>Cohort Admissions</span>
+                </div>
+                <h1 className="text-3xl sm:text-4xl lg:text-5xl font-semibold text-[#0B213F] leading-[1.15]">
+                  Reserve Your Spot
+                </h1>
+                <p className="text-base text-gray-600 mt-4 leading-relaxed">
+                  Complete your registration below to secure your seat in our upcoming live cohort. Instant receipt and onboarding details are sent upon payment.
+                </p>
               </div>
 
-              <div className="space-y-3.5">
-                <Input
-                  label="FULL NAME"
-                  placeholder="e.g. Jane Wanjiku"
-                  value={name}
-                  onChange={(value) => setName(value)}
-                  size="md"
-                  className="w-full"
-                  isRequired
-                />
-
-                <Input
-                  label="EMAIL ADDRESS"
-                  type="email"
-                  placeholder="jane@email.com"
-                  value={email}
-                  onChange={(value) => setEmail(value)}
-                  size="md"
-                  className="w-full"
-                  isRequired
-                />
-
-                <Input
-                  label="PHONE NUMBER"
-                  type="tel"
-                  placeholder="07XX XXX XXX"
-                  value={phone}
-                  onChange={(value) => setPhone(value)}
-                  size="md"
-                  className="w-full"
-                  isRequired
-                />
-
-                <div className="grid grid-cols-2 gap-3.5">
-                  <Input
-                    label="COUNTY"
-                    placeholder="e.g. Nairobi"
-                    value={county}
-                    onChange={(value) => setCounty(value)}
-                    size="md"
-                    className="w-full"
-                    isRequired
-                  />
-                  <NativeSelect
-                    label="STUDY LEVEL"
-                    size="md"
-                    value={studyLevel}
-                    onChange={(event) => setStudyLevel(event.target.value)}
-                    options={studyLevels.map((opt) => ({ label: opt.label, value: opt.id }))}
-                  />
+              {/* Tuition Card */}
+              <div className="bg-white border border-[#ebf2f5] p-6 sm:p-7 space-y-5">
+                <div className="flex items-baseline justify-between gap-4 pb-4 border-b border-[#ebf2f5]">
+                  <div>
+                    <p className="text-sm text-gray-500">Full Tuition</p>
+                    <p className="text-2xl sm:text-3xl font-semibold text-[#0B213F] mt-1">
+                      KES {coursePrice.toLocaleString()}
+                    </p>
+                  </div>
+                  <span className="px-3 py-1 rounded bg-[#f8fbfc] border border-[#ebf2f5] text-sm font-medium text-[#009698]">
+                    One-time fee
+                  </span>
                 </div>
 
-                <NativeSelect
-                  label="HOW DID YOU HEAR ABOUT US?"
-                  size="md"
-                  value={referral}
-                  onChange={(event) => setReferral(event.target.value)}
-                  options={[{ label: 'Select', value: '', disabled: true }, ...referralOptions.map((opt) => ({ label: opt.label, value: opt.id }))]}
-                />
+                <dl className="space-y-3 text-sm">
+                  <div className="flex justify-between gap-4">
+                    <dt className="text-gray-500">Programme</dt>
+                    <dd className="font-medium text-[#0B213F] text-right">{courseName}</dd>
+                  </div>
+                  <div className="flex justify-between gap-4">
+                    <dt className="text-gray-500">Schedule</dt>
+                    <dd className="font-medium text-[#0B213F] text-right">{courseDuration}</dd>
+                  </div>
+                  <div className="flex justify-between gap-4">
+                    <dt className="text-gray-500">Cohort Starts</dt>
+                    <dd className="font-medium text-[#0B213F] text-right">{courseStartDate}</dd>
+                  </div>
+                </dl>
+
+                <ul className="pt-4 border-t border-[#ebf2f5] space-y-2.5 text-sm text-gray-600">
+                  <li className="flex items-center gap-2.5">
+                    <MaterialIcon name="check" className="text-base text-[#009698]" />
+                    <span>Live interactive weekend Zoom classes & recordings</span>
+                  </li>
+                  <li className="flex items-center gap-2.5">
+                    <MaterialIcon name="check" className="text-base text-[#009698]" />
+                    <span>Hands-on DrChrono EHR & CoverMyMeds lab practice</span>
+                  </li>
+                  <li className="flex items-center gap-2.5">
+                    <MaterialIcon name="check" className="text-base text-[#009698]" />
+                    <span>5 verified clinical work samples & completion certificate</span>
+                  </li>
+                </ul>
               </div>
 
-              <Button
-                onClick={handleNext}
-                color="primary"
-                size="md"
-                className="mt-4 w-full justify-center"
-              >
-                Continue to Payment →
-              </Button>
-            </div>
-          )}
-
-          {step === 2 && (
-            <div className="space-y-5">
-              <div>
-                <h1 className="text-xl font-bold text-client-light">Order Summary</h1>
-                <p className="text-xs text-client-muted mt-1">Review your details before paying</p>
+              <div className="flex items-start gap-3 text-sm text-gray-500">
+                <MaterialIcon name="lock" className="text-lg text-[#009698] shrink-0 mt-0.5" />
+                <p className="leading-relaxed">
+                  Payments are processed securely by <strong>Paystack</strong> with 256-bit SSL encryption. Supports <strong>M-Pesa STK Push</strong>, <strong>Visa</strong>, and <strong>Mastercard</strong>.
+                </p>
               </div>
+            </aside>
 
-              {/* Order Summary Details */}
-              <div className="bg-client-inner-bg rounded-xl p-4.5 space-y-3.5 text-xs text-client-text">
-                <div className="flex justify-between items-center">
-                  <span>Programme</span>
-                  <span className="font-semibold text-client-light">{courseName}</span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span>Duration</span>
-                  <span className="font-semibold text-client-light">{courseDuration}</span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span>Start Date</span>
-                  <span className="font-semibold text-client-light">{courseStartDate}</span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span>Name</span>
-                  <span className="font-semibold text-client-light">{name}</span>
-                </div>
-                <div className="flex justify-between items-center pt-2.5 border-t border-client-border">
-                  <span className="font-bold text-client-text">Total</span>
-                  <span className="font-bold text-client-accent text-sm">KES {coursePrice.toLocaleString()}</span>
-                </div>
-              </div>
+            {/* Right Column: Multi-Step Checkout Panel */}
+            <div className="lg:col-span-7 bg-white border border-[#ebf2f5] p-6 sm:p-10">
+              {/* Accessible Multi-Step Progress Indicator */}
+              <nav aria-label="Enrollment progress" className="pb-6 mb-8 border-b border-[#ebf2f5]">
+                <ol className="flex items-center justify-between gap-2 text-sm">
+                  <li
+                    aria-current={step === 1 ? "step" : undefined}
+                    className="flex items-center gap-2.5"
+                  >
+                    <span
+                      className={`inline-flex items-center justify-center w-6 h-6 rounded text-sm font-medium ${
+                        step >= 1
+                          ? "bg-[#009698] text-white"
+                          : "bg-[#f8fbfc] text-gray-400 border border-[#ebf2f5]"
+                      }`}
+                    >
+                      1
+                    </span>
+                    <span className={step === 1 ? "font-medium text-[#0B213F]" : "text-gray-500"}>
+                      Student Details
+                    </span>
+                  </li>
 
-              {/* STK Push Info Box */}
-              {lightweightMode ? (
-                <div className="rounded-xl border border-[#00A3A3]/20 bg-[#e6f6f6] p-3 text-[11px] text-client-light">
-                  This is a training-first programme. We do not offer agency placement or guaranteed job placement.
-                </div>
-              ) : null}
+                  <li aria-hidden="true" className="flex-1 h-px bg-[#ebf2f5] mx-2 hidden sm:block" />
 
-              <div className="bg-client-inner-bg rounded-xl p-4.5 flex items-center gap-3.5">
-                <div className="size-10 rounded-lg bg-[#00A3A3]/10 text-[#00A3A3] flex items-center justify-center">
-                  <i className="fa-solid fa-link"></i>
-                </div>
-                <div>
-                  <h4 className="text-xs font-bold text-client-light">Pay via Selar</h4>
-                  <p className="text-[10px] text-client-muted mt-0.5">You will be redirected to Selar to complete the checkout.</p>
-                </div>
-              </div>
+                  <li
+                    aria-current={step === 2 ? "step" : undefined}
+                    className="flex items-center gap-2.5"
+                  >
+                    <span
+                      className={`inline-flex items-center justify-center w-6 h-6 rounded text-sm font-medium ${
+                        step >= 2
+                          ? "bg-[#009698] text-white"
+                          : "bg-[#f8fbfc] text-gray-400 border border-[#ebf2f5]"
+                      }`}
+                    >
+                      2
+                    </span>
+                    <span className={step === 2 ? "font-medium text-[#0B213F]" : "text-gray-500"}>
+                      Review & Pay
+                    </span>
+                  </li>
 
-              <div className="space-y-2 pt-2">
-                <Button
-                  onClick={handlePay}
-                  color="primary"
-                  size="md"
-                  className="w-full justify-center"
-                  isLoading={isSubmitting}
+                  <li aria-hidden="true" className="flex-1 h-px bg-[#ebf2f5] mx-2 hidden sm:block" />
+
+                  <li className="flex items-center gap-2.5">
+                    <span className="inline-flex items-center justify-center w-6 h-6 rounded text-sm font-medium bg-[#f8fbfc] text-gray-400 border border-[#ebf2f5]">
+                      3
+                    </span>
+                    <span className="text-gray-400">Confirmation</span>
+                  </li>
+                </ol>
+              </nav>
+
+              {/* Dynamic Form Error Banner */}
+              {formError && (
+                <div
+                  role="alert"
+                  aria-live="polite"
+                  className="mb-6 p-4 rounded bg-red-50 border border-red-200 text-red-700 text-sm flex items-start gap-2.5"
                 >
-                  Pay KES {coursePrice.toLocaleString()} via Selar →
-                </Button>
+                  <MaterialIcon name="error_outline" className="text-lg shrink-0 mt-0.5" />
+                  <span>{formError}</span>
+                </div>
+              )}
 
-                <Button
-                  onClick={() => setStep(1)}
-                  color="tertiary"
-                  size="sm"
-                  className="w-full justify-center"
+              {/* STEP 1: STUDENT DETAILS */}
+              {step === 1 && (
+                <form
+                  method="POST"
+                  action="/api/paystack/initialize"
+                  noValidate
+                  onSubmit={handleContinueToReview}
+                  className="space-y-6"
                 >
-                  ← Back
-                </Button>
-              </div>
-            </div>
-          )}
+                  <div>
+                    <h2
+                      ref={step1HeadingRef}
+                      tabIndex={-1}
+                      className="text-2xl font-medium text-[#0B213F] focus:outline-none"
+                    >
+                      Your Student Details
+                    </h2>
+                    <p className="text-sm text-gray-500 mt-1">
+                      Enter your contact details for cohort access and your official certificate.
+                    </p>
+                  </div>
 
+                  <div className="space-y-5">
+                    {/* Full Name */}
+                    <div className="space-y-1.5">
+                      <label htmlFor="checkout-name" className="block text-sm font-medium text-[#0B213F]">
+                        Full Name <span aria-hidden="true" className="text-[#009698]">*</span>
+                      </label>
+                      <input
+                        ref={nameInputRef}
+                        id="checkout-name"
+                        name="name"
+                        type="text"
+                        required
+                        maxLength={100}
+                        autoComplete="name"
+                        enterKeyHint="next"
+                        placeholder="e.g. Jane Wanjiku"
+                        value={name}
+                        aria-invalid={Boolean(fieldErrors.name)}
+                        aria-describedby={fieldErrors.name ? "checkout-name-error" : undefined}
+                        onChange={(e) => {
+                          setName(e.target.value)
+                          clearFieldErrorOnInput("name", e.target.value)
+                        }}
+                        onBlur={(e) => handleBlur("name", e.target.value)}
+                        className={`${inputBaseClass} ${
+                          fieldErrors.name ? "border-red-500" : "border-[#94a3b8] focus:border-[#009698]"
+                        }`}
+                      />
+                      {fieldErrors.name && (
+                        <p id="checkout-name-error" className="text-sm text-red-600 flex items-center gap-1.5">
+                          <MaterialIcon name="error_outline" className="text-base" />
+                          <span>{fieldErrors.name}</span>
+                        </p>
+                      )}
+                    </div>
+
+                    {/* Email Address */}
+                    <div className="space-y-1.5">
+                      <label htmlFor="checkout-email" className="block text-sm font-medium text-[#0B213F]">
+                        Email Address <span aria-hidden="true" className="text-[#009698]">*</span>
+                      </label>
+                      <input
+                        ref={emailInputRef}
+                        id="checkout-email"
+                        name="email"
+                        type="email"
+                        required
+                        maxLength={100}
+                        autoComplete="email"
+                        autoCorrect="off"
+                        autoCapitalize="none"
+                        spellCheck={false}
+                        enterKeyHint="next"
+                        placeholder="jane@example.com"
+                        value={email}
+                        aria-invalid={Boolean(fieldErrors.email)}
+                        aria-describedby={fieldErrors.email ? "checkout-email-error" : "checkout-email-hint"}
+                        onChange={(e) => {
+                          setEmail(e.target.value)
+                          clearFieldErrorOnInput("email", e.target.value)
+                        }}
+                        onBlur={(e) => handleBlur("email", e.target.value)}
+                        className={`${inputBaseClass} ${
+                          fieldErrors.email ? "border-red-500" : "border-[#94a3b8] focus:border-[#009698]"
+                        }`}
+                      />
+                      {fieldErrors.email ? (
+                        <p id="checkout-email-error" className="text-sm text-red-600 flex items-center gap-1.5">
+                          <MaterialIcon name="error_outline" className="text-base" />
+                          <span>{fieldErrors.email}</span>
+                        </p>
+                      ) : (
+                        <p id="checkout-email-hint" className="text-sm text-gray-500">
+                          Your Paystack receipt and cohort joining link will be sent here.
+                        </p>
+                      )}
+                    </div>
+
+                    {/* Phone Number */}
+                    <div className="space-y-1.5">
+                      <label htmlFor="checkout-phone" className="block text-sm font-medium text-[#0B213F]">
+                        Phone / M-Pesa Number <span aria-hidden="true" className="text-[#009698]">*</span>
+                      </label>
+                      <input
+                        ref={phoneInputRef}
+                        id="checkout-phone"
+                        name="phone"
+                        type="tel"
+                        inputMode="tel"
+                        required
+                        maxLength={20}
+                        autoComplete="tel"
+                        enterKeyHint="next"
+                        placeholder="0712 345 678 or +254712345678"
+                        value={phone}
+                        aria-invalid={Boolean(fieldErrors.phone)}
+                        aria-describedby={fieldErrors.phone ? "checkout-phone-error" : undefined}
+                        onChange={(e) => {
+                          setPhone(e.target.value)
+                          clearFieldErrorOnInput("phone", e.target.value)
+                        }}
+                        onBlur={(e) => handleBlur("phone", e.target.value)}
+                        className={`${inputBaseClass} ${
+                          fieldErrors.phone ? "border-red-500" : "border-[#94a3b8] focus:border-[#009698]"
+                        }`}
+                      />
+                      {fieldErrors.phone && (
+                        <p id="checkout-phone-error" className="text-sm text-red-600 flex items-center gap-1.5">
+                          <MaterialIcon name="error_outline" className="text-base" />
+                          <span>{fieldErrors.phone}</span>
+                        </p>
+                      )}
+                    </div>
+
+                    {/* County & Study Level */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                      <div className="space-y-1.5">
+                        <label htmlFor="checkout-county" className="block text-sm font-medium text-[#0B213F]">
+                          County / City <span aria-hidden="true" className="text-[#009698]">*</span>
+                        </label>
+                        <input
+                          ref={countyInputRef}
+                          id="checkout-county"
+                          name="county"
+                          type="text"
+                          required
+                          maxLength={50}
+                          autoComplete="address-level2"
+                          enterKeyHint="next"
+                          placeholder="e.g. Nairobi"
+                          value={county}
+                          aria-invalid={Boolean(fieldErrors.county)}
+                          aria-describedby={fieldErrors.county ? "checkout-county-error" : undefined}
+                          onChange={(e) => {
+                            setCounty(e.target.value)
+                            clearFieldErrorOnInput("county", e.target.value)
+                          }}
+                          onBlur={(e) => handleBlur("county", e.target.value)}
+                          className={`${inputBaseClass} ${
+                            fieldErrors.county ? "border-red-500" : "border-[#94a3b8] focus:border-[#009698]"
+                          }`}
+                        />
+                        {fieldErrors.county && (
+                          <p id="checkout-county-error" className="text-sm text-red-600 flex items-center gap-1.5">
+                            <MaterialIcon name="error_outline" className="text-base" />
+                            <span>{fieldErrors.county}</span>
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <label htmlFor="checkout-study-level" className="block text-sm font-medium text-[#0B213F]">
+                          Current Background
+                        </label>
+                        <select
+                          id="checkout-study-level"
+                          name="studyLevel"
+                          value={studyLevel}
+                          onChange={(e) => setStudyLevel(e.target.value)}
+                          className={`${inputBaseClass} border-[#94a3b8] focus:border-[#009698]`}
+                        >
+                          {studyLevels.map((opt) => (
+                            <option key={opt.id} value={opt.id}>
+                              {opt.label}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+
+                    {/* Referral Source */}
+                    <div className="space-y-1.5">
+                      <label htmlFor="checkout-referral" className="block text-sm font-medium text-[#0B213F]">
+                        How did you hear about us? <span aria-hidden="true" className="text-[#009698]">*</span>
+                      </label>
+                      <select
+                        ref={referralSelectRef}
+                        id="checkout-referral"
+                        name="referral"
+                        required
+                        value={referral}
+                        aria-invalid={Boolean(fieldErrors.referral)}
+                        aria-describedby={fieldErrors.referral ? "checkout-referral-error" : undefined}
+                        onChange={(e) => {
+                          setReferral(e.target.value)
+                          clearFieldErrorOnInput("referral", e.target.value)
+                        }}
+                        onBlur={(e) => handleBlur("referral", e.target.value)}
+                        className={`${inputBaseClass} ${
+                          fieldErrors.referral ? "border-red-500" : "border-[#94a3b8] focus:border-[#009698]"
+                        }`}
+                      >
+                        <option value="" disabled>
+                          Select an option
+                        </option>
+                        {referralOptions.map((opt) => (
+                          <option key={opt.id} value={opt.id}>
+                            {opt.label}
+                          </option>
+                        ))}
+                      </select>
+                      {fieldErrors.referral && (
+                        <p id="checkout-referral-error" className="text-sm text-red-600 flex items-center gap-1.5">
+                          <MaterialIcon name="error_outline" className="text-base" />
+                          <span>{fieldErrors.referral}</span>
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="pt-2">
+                    <KinfieldButton
+                      type="submit"
+                      label="Proceed to Payment Review"
+                      icon="arrow_forward"
+                      variant="primary"
+                      size="lg"
+                      className="w-full min-h-[48px]"
+                    />
+                  </div>
+                </form>
+              )}
+
+              {/* STEP 2: ORDER SUMMARY & PAYSTACK REDIRECT */}
+              {step === 2 && (
+                <form
+                  method="POST"
+                  action="/api/paystack/initialize"
+                  onSubmit={handlePay}
+                  className="space-y-6"
+                >
+                  <div>
+                    <h2
+                      ref={step2HeadingRef}
+                      tabIndex={-1}
+                      className="text-2xl font-medium text-[#0B213F] focus:outline-none"
+                    >
+                      Review Registration & Pay
+                    </h2>
+                    <p className="text-sm text-gray-500 mt-1">
+                      Confirm your registration details below before completing secure payment on Paystack.
+                    </p>
+                  </div>
+
+                  {/* Registration Summary Table */}
+                  <div className="bg-[#f8fbfc] border border-[#ebf2f5] p-5 sm:p-6 space-y-3.5 text-sm">
+                    <div className="flex justify-between gap-4">
+                      <span className="text-gray-500">Student Name</span>
+                      <span className="font-medium text-[#0B213F] text-right">{name}</span>
+                    </div>
+                    <div className="flex justify-between gap-4 border-t border-[#ebf2f5] pt-3">
+                      <span className="text-gray-500">Email</span>
+                      <span className="font-medium text-[#0B213F] text-right break-all">{email}</span>
+                    </div>
+                    <div className="flex justify-between gap-4 border-t border-[#ebf2f5] pt-3">
+                      <span className="text-gray-500">Phone Number</span>
+                      <span className="font-medium text-[#0B213F] text-right">{phone}</span>
+                    </div>
+                    <div className="flex justify-between gap-4 border-t border-[#ebf2f5] pt-3">
+                      <span className="text-gray-500">Location & Background</span>
+                      <span className="font-medium text-[#0B213F] text-right">
+                        {county} · {studyLevel}
+                      </span>
+                    </div>
+                    <div className="flex justify-between gap-4 border-t border-[#ebf2f5] pt-3">
+                      <span className="text-gray-500">Programme</span>
+                      <span className="font-medium text-[#0B213F] text-right">{courseName}</span>
+                    </div>
+                    <div className="flex justify-between items-baseline gap-4 border-t border-[#ebf2f5] pt-4">
+                      <span className="text-base font-medium text-[#0B213F]">Total Payable</span>
+                      <span className="text-xl font-semibold text-[#009698]">
+                        KES {coursePrice.toLocaleString()}
+                      </span>
+                    </div>
+                  </div>
+
+                  {lightweightMode && (
+                    <div className="p-4 rounded bg-[#f8fbfc] border border-[#ebf2f5] text-sm text-gray-600">
+                      This is a practical skills training programme. We prepare you with hands-on EHR workflows and portfolio samples rather than guaranteed agency placement.
+                    </div>
+                  )}
+
+                  {/* Payment Channel Box */}
+                  <div className="p-5 rounded border border-[#ebf2f5] flex items-start gap-4">
+                    <div className="w-10 h-10 rounded bg-[#009698]/10 text-[#009698] flex items-center justify-center shrink-0">
+                      <MaterialIcon name="payments" className="text-xl" />
+                    </div>
+                    <div className="space-y-1">
+                      <h3 className="text-base font-medium text-[#0B213F]">
+                        Pay with M-Pesa or Debit/Credit Card
+                      </h3>
+                      <p className="text-sm text-gray-500 leading-relaxed">
+                        Clicking below redirects you to Paystack&apos;s checkout where you can trigger an instant M-Pesa STK push or pay by Visa / Mastercard.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="space-y-3 pt-2">
+                    <KinfieldButton
+                      type="submit"
+                      disabled={isSubmitting}
+                      label={
+                        isSubmitting
+                          ? "Redirecting to Paystack..."
+                          : `Pay KES ${coursePrice.toLocaleString()}`
+                      }
+                      icon={isSubmitting ? undefined : "lock"}
+                      iconPosition="left"
+                      variant="primary"
+                      size="lg"
+                      className="w-full min-h-[48px]"
+                    />
+
+                    <button
+                      type="button"
+                      disabled={isSubmitting}
+                      onClick={handleBackToDetails}
+                      className="w-full min-h-[48px] px-6 py-3 rounded border border-[#ebf2f5] bg-white hover:bg-[#f8fbfc] text-base font-medium text-[#0B213F] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#009698] disabled:opacity-50"
+                    >
+                      ← Edit Student Details
+                    </button>
+                  </div>
+
+                  <p className="text-center text-sm text-gray-500">
+                    Need help or installment options?{" "}
+                    <Link href="/contact" className="text-[#009698] hover:underline font-medium">
+                      Contact Admissions
+                    </Link>
+                  </p>
+                </form>
+              )}
+            </div>
           </div>
-        </div>
-      </div>
+        </section>
+      </main>
+
+      <KinfieldFooter />
     </div>
   )
 }
