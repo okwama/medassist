@@ -182,12 +182,13 @@ export default function AboutPage() {
             {/* Graduate Mentor Nicole */}
             <ScrollReveal delayMs={100}>
               <div className="bg-white overflow-hidden border border-[#ebf2f5] flex flex-col transition-shadow">
-                <div className="h-[320px] bg-gray-100 relative">
+                <div className="h-[320px] bg-[#f8fbfc] border-b border-[#ebf2f5] relative">
                   <Image
-                    src="/campus-students.avif"
+                    src="/—Pngtree—user avatar placeholder.png"
                     alt="Nicole Wafula"
                     fill
-                    className="object-cover"
+                    sizes="(max-width: 768px) 100vw, 480px"
+                    className="object-contain p-8"
                   />
                 </div>
                 <div className="p-8 flex-grow flex flex-col justify-between">

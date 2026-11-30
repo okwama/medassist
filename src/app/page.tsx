@@ -203,7 +203,7 @@ export default function LandingPage() {
                 {/* Image with crisp border and rounded-lg */}
                 <div className="lg:col-span-5 relative overflow-hidden aspect-[4/3] sm:aspect-[16/11] bg-gray-100 border border-[#ebf2f5]">
                   <Image
-                    src="/campus-students.avif"
+                    src="/69e5878c86a2ce4cb8ddcf99_Image.avif"
                     alt="MedAssist Students in Classroom"
                     fill
                     className="object-cover"
