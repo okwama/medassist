@@ -21,13 +21,19 @@ export async function GET(req: NextRequest) {
     }
 
     return NextResponse.json({
+      id: record.id,
       reference: record.reference,
       status: record.status,
       name: record.name,
       email: record.email,
+      phone: record.phone,
+      county: record.county,
+      study_level: record.study_level,
       course: record.course,
       amount: record.amount,
       receipt_number: record.receipt_number,
+      created_at: record.created_at,
+      paid_at: record.paid_at,
     })
   } catch (err: any) {
     console.error('[status check error]:', err)

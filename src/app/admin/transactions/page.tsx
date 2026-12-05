@@ -8,15 +8,17 @@ import {
   LogOut01,
   SearchMd,
   AlertCircle,
-  Printer,
-  X,
   BarChartSquare02,
   Shield01,
+  Settings01,
+  CheckCircle,
 } from '@untitledui/icons'
 import { Button } from '@/components/base/buttons/button'
 import { Input } from '@/components/base/input/input'
 import { Badge } from '@/components/base/badges/badges'
 import { NavItemBase } from '@/components/application/app-navigation/base-components/nav-item'
+import { ReceiptModal } from '@/components/receipt/receipt-modal'
+import { formatOfficialReceiptNo } from '@/lib/receipt'
 
 interface Payment {
   id: number
@@ -116,222 +118,6 @@ function EmptyState({ filtered }: { filtered: boolean }) {
   )
 }
 
-// ---------------------------------------------------------------------------
-// Receipt printer — opens a fresh window with standalone receipt HTML
-// ---------------------------------------------------------------------------
-function printReceipt(p: Payment) {
-  const paid = new Date(p.paid_at || p.created_at)
-  const dateStr = paid.toLocaleDateString('en-KE', { day: '2-digit', month: 'long', year: 'numeric' })
-  const timeStr = paid.toLocaleTimeString('en-KE', { hour: '2-digit', minute: '2-digit' })
-
-  const rows = [
-    ['Programme',    'Medical Virtual Assistant Training'],
-    ['Cohort',       'Cohort 1 — 2026'],
-    ['Student Name', p.name],
-    ['Email Address',p.email],
-    ['Phone Number', p.phone],
-    ['County',       p.county],
-    ['Study Level',  p.study_level],
-    ['Ref ID',       p.reference],
-    ['M-Pesa No.',   p.phone],
-    ['Date',         dateStr],
-    ['Time',         timeStr],
-  ]
-
-  const rowsHtml = rows.map(([label, value]) => `
-    <tr>
-      <td class="label">${label}</td>
-      <td class="value">${value ?? '—'}</td>
-    </tr>`).join('')
-
-  const html = `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <title>Receipt — ${p.receipt_number ?? p.reference}</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      padding: 24px;
-      font-family: Arial, Helvetica, sans-serif;
-      background: #f3f6f8;
-      color: #111827;
-      font-size: 13px;
-      line-height: 1.5;
-    }
-    .receipt-card {
-      max-width: 820px;
-      margin: 0 auto;
-      background: #ffffff;
-      border: 1px solid #e5e7eb;
-      border-radius: 16px;
-      padding: 28px 32px;
-      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
-    }
-    .header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 16px;
-      padding-bottom: 18px;
-      border-bottom: 2px solid #00A3A3;
-      margin-bottom: 20px;
-    }
-    .brand-logo {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    .brand-icon {
-      width: 46px;
-      height: 46px;
-      border-radius: 12px;
-      background: #e6f7f7;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 22px;
-      font-weight: 800;
-      color: #00A3A3;
-    }
-    .brand-name { font-size: 18px; font-weight: 800; color: #00A3A3; }
-    .brand-sub { font-size: 11px; color: #6b7280; margin-top: 2px; }
-    .receipt-meta { text-align: right; }
-    .receipt-label { font-size: 10px; font-weight: 700; color: #6b7280; text-transform: uppercase; letter-spacing: .8px; }
-    .receipt-no { font-size: 20px; font-weight: 800; color: #00A3A3; font-family: Consolas, monospace; letter-spacing: 1px; margin-top: 4px; }
-    .status-banner {
-      background: #e6f7f7;
-      border: 1px solid #b2e8e8;
-      border-radius: 10px;
-      padding: 10px 14px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 20px;
-    }
-    .status-dot { width: 10px; height: 10px; border-radius: 999px; background: #00A3A3; flex-shrink: 0; }
-    .status-text { font-weight: 700; color: #008282; font-size: 13px; }
-    .section-title {
-      font-size: 10px;
-      font-weight: 700;
-      color: #6b7280;
-      text-transform: uppercase;
-      letter-spacing: .8px;
-      margin-bottom: 10px;
-    }
-    table { width: 100%; border-collapse: collapse; margin-bottom: 22px; }
-    tr { border-bottom: 1px solid #f3f4f6; }
-    tr:last-child { border-bottom: none; }
-    td { padding: 10px 0; vertical-align: top; }
-    td.label { width: 38%; color: #6b7280; font-size: 12px; }
-    td.value { color: #111827; font-weight: 600; font-size: 12px; text-align: right; }
-    .amount-row {
-      background: linear-gradient(135deg, #f7fffe 0%, #eefbf8 100%);
-      border: 1.5px solid #00A3A3;
-      border-radius: 12px;
-      padding: 16px 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-      margin-bottom: 22px;
-    }
-    .amount-label { font-size: 12px; font-weight: 700; color: #4b5563; text-transform: uppercase; letter-spacing: .8px; }
-    .amount-value { font-size: 24px; font-weight: 800; color: #00A3A3; font-family: Consolas, monospace; }
-    .footer {
-      border-top: 1px solid #e5e7eb;
-      padding-top: 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      gap: 16px;
-      font-size: 11px;
-      color: #6b7280;
-    }
-    .footer-left { line-height: 1.7; }
-    .footer-right { text-align: right; line-height: 1.7; }
-    .footer-note {
-      margin-top: 14px;
-      text-align: center;
-      font-size: 11px;
-      color: #9ca3af;
-      font-style: italic;
-    }
-    @media print {
-      body {
-        background: #fff;
-        padding: 0;
-      }
-      .receipt-card {
-        max-width: none;
-        border: none;
-        border-radius: 0;
-        box-shadow: none;
-        padding: 0;
-        margin: 0;
-      }
-      @page { size: A4; margin: 10mm; }
-      .receipt-card { break-inside: avoid; }
-      -webkit-print-color-adjust: exact;
-      print-color-adjust: exact;
-    }
-  </style>
-</head>
-<body>
-  <div class="receipt-card">
-    <div class="header">
-      <div class="brand-logo">
-        <div class="brand-icon">M</div>
-        <div>
-          <div class="brand-name">MedAssist Academy</div>
-          <div class="brand-sub">Academy &amp; Agency · Cohort 1</div>
-        </div>
-      </div>
-      <div class="receipt-meta">
-        <div class="receipt-label">Receipt No.</div>
-        <div class="receipt-no">${p.receipt_number ?? '—'}</div>
-      </div>
-    </div>
-
-    <div class="status-banner">
-      <div class="status-dot"></div>
-      <span class="status-text">✓ Payment Confirmed — Official Receipt</span>
-    </div>
-
-    <div class="section-title">Enrolment Details</div>
-    <table>${rowsHtml}</table>
-
-    <div class="amount-row">
-      <span class="amount-label">Total Amount Paid</span>
-      <span class="amount-value">KES ${Number(p.amount).toLocaleString()}</span>
-    </div>
-
-    <div class="footer">
-      <div class="footer-left">
-        MedAssist Academy &amp; Agency<br/>
-        admin@medassistacademy.co.ke<br/>
-        Generated: ${new Date().toLocaleString('en-KE')}
-      </div>
-      <div class="footer-right">
-        Ref: ${p.reference}<br/>
-        This is an official receipt
-      </div>
-    </div>
-    <div class="footer-note">Thank you for enrolling. Keep this receipt for your records.</div>
-  </div>
-
-  <script>window.onload = () => { window.print(); }</script>
-</body>
-</html>`
-
-  const win = window.open('', '_blank', 'width=800,height=960')
-  if (win) {
-    win.document.write(html)
-    win.document.close()
-  }
-}
-
 export default function AdminTransactions() {
   const router   = useRouter()
   const pathname = usePathname()
@@ -424,9 +210,11 @@ export default function AdminTransactions() {
 
   const navItems = [
     { label: 'Student Enrollments', href: '/admin/dashboard', icon: Users01 },
+    { label: 'Student Reviews',      href: '/admin/testimonials', icon: CheckCircle },
     { label: 'Transaction History', href: '/admin/transactions', icon: RefreshCw01 },
     { label: 'Analytics & Reports',  href: '/admin/analytics',  icon: BarChartSquare02 },
     { label: 'Admin Users',          href: '/admin/users',      icon: Shield01 },
+    { label: 'Site Settings',        href: '/admin/settings',   icon: Settings01 },
   ]
 
   return (
@@ -570,7 +358,7 @@ export default function AdminTransactions() {
                     <th className="px-5 py-3">County / Level</th>
                     <th className="px-5 py-3">Date / Ref</th>
                     <th className="px-5 py-3">Amount</th>
-                    <th className="px-5 py-3">M-Pesa Receipt</th>
+                    <th className="px-5 py-3">Receipt</th>
                     <th className="px-5 py-3">Status</th>
                     <th className="px-5 py-3 text-right">Action</th>
                   </tr>
@@ -609,8 +397,15 @@ export default function AdminTransactions() {
                         <td className="px-5 py-3.5 font-bold text-text-primary">
                           KES {p.amount.toLocaleString()}
                         </td>
-                        <td className="px-5 py-3.5 font-mono text-[#00A3A3] text-xs">
-                          {p.receipt_number || <span className="text-text-tertiary">—</span>}
+                        <td className="px-5 py-3.5 font-mono text-xs">
+                          {p.status === 'success' ? (
+                            <>
+                              <div className="text-[#009698] font-semibold">{formatOfficialReceiptNo(p)}</div>
+                              {p.receipt_number && <div className="text-[10px] text-text-tertiary">GW: {p.receipt_number}</div>}
+                            </>
+                          ) : (
+                            <span className="text-text-tertiary">—</span>
+                          )}
                         </td>
                         <td className="px-5 py-3.5">
                           <StatusBadge status={p.status} />
@@ -668,67 +463,12 @@ export default function AdminTransactions() {
         </main>
       </div>
 
-      {/* Receipt Modal */}
-      {selectedReceipt && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-bg-primary border border-border-secondary rounded-2xl w-full max-w-[420px] p-6 space-y-5 shadow-2xl animate-in fade-in zoom-in-95 duration-200">
-            <div className="flex justify-between items-start">
-              <div className="flex items-center gap-3">
-                <div className="size-10 rounded-xl bg-utility-brand-50 flex items-center justify-center">
-                  <span className="text-[#00A3A3] font-black text-sm">M</span>
-                </div>
-                <div>
-                  <h3 className="font-bold text-text-primary text-sm">MedAssist Academy</h3>
-                  <p className="text-xs text-text-tertiary">Official Payment Receipt</p>
-                </div>
-              </div>
-              <button onClick={() => setSelectedReceipt(null)} className="text-text-tertiary hover:text-text-primary p-1.5 rounded-lg hover:bg-bg-secondary transition cursor-pointer">
-                <X className="size-4" />
-              </button>
-            </div>
-
-            <div className="bg-bg-secondary rounded-xl p-5 border border-border-secondary space-y-4 text-xs">
-              <div className="flex justify-between items-center pb-3 border-b border-border-secondary">
-                <span className="text-text-tertiary font-medium">Receipt No:</span>
-                <span className="font-mono font-bold text-[#00A3A3] text-sm">{selectedReceipt.receipt_number ?? selectedReceipt.reference}</span>
-              </div>
-              <div className="space-y-2.5">
-                {([
-                  ['Student Name', selectedReceipt.name],
-                  ['Email', selectedReceipt.email],
-                  ['Phone', selectedReceipt.phone],
-                  ['Location', selectedReceipt.county],
-                  ['Study Level', selectedReceipt.study_level],
-                  ['Ref ID', selectedReceipt.reference],
-                  ['Date & Time', new Date(selectedReceipt.paid_at || selectedReceipt.created_at).toLocaleString()],
-                ] as [string, string][]).map(([label, value]) => (
-                  <div key={label} className="flex justify-between gap-4">
-                    <span className="text-text-tertiary shrink-0">{label}:</span>
-                    <span className="font-semibold text-text-primary text-right truncate max-w-[220px]">{value}</span>
-                  </div>
-                ))}
-              </div>
-              <div className="flex justify-between items-center pt-3 border-t border-border-secondary">
-                <span className="font-bold text-text-primary">Amount Paid:</span>
-                <span className="font-extrabold text-[#00A3A3] text-base">KES {selectedReceipt.amount.toLocaleString()}</span>
-              </div>
-            </div>
-
-            <div className="flex justify-center">
-              <Badge color="success" type="pill-color" size="md">✓ Payment Confirmed</Badge>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <Button color="secondary" size="md" iconLeading={Printer} onClick={() => printReceipt(selectedReceipt)}>
-                Print / PDF
-              </Button>
-              <Button color="primary" size="md" onClick={() => setSelectedReceipt(null)}>
-                Close
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* Unified A4 Receipt Modal */}
+      <ReceiptModal
+        record={selectedReceipt}
+        onClose={() => setSelectedReceipt(null)}
+        allowResendEmail
+      />
     </div>
   )
 }

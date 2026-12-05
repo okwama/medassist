@@ -206,3 +206,16 @@ input[type="search"]::-webkit-search-cancel-button {
     transform: translateY(0);
 }
 
+/* Native Modal Dialog Scroll Containment & Backdrop */
+dialog:modal {
+    overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+    background-color: rgba(6, 21, 39, 0.65);
+    backdrop-filter: blur(2px);
+}
+
+

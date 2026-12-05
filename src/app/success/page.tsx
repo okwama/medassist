@@ -7,15 +7,23 @@ import { KinfieldNavbar } from "@/components/navigation/kinfield-navbar"
 import { KinfieldFooter } from "@/components/navigation/kinfield-footer"
 import { KinfieldButton } from "@/components/base/buttons/kinfield-button"
 import { MaterialIcon } from "@/components/base/icon/material-icon"
+import { ReceiptModal } from "@/components/receipt/receipt-modal"
+import { formatOfficialReceiptNo, ReceiptData } from "@/lib/receipt"
 
 interface VerifiedPayment {
+  id?: number
   name?: string
   email?: string
+  phone?: string
+  county?: string
+  study_level?: string
   course?: string
   receipt_number?: string
   status?: "success" | "pending" | "failed" | string
   amount?: number
   reference?: string
+  created_at?: string
+  paid_at?: string
   gateway_status?: string
   gateway_response?: string
   error?: string
@@ -37,6 +45,7 @@ function SuccessContent() {
   const [lookupError, setLookupError] = useState("")
   const [courseStartDate, setCourseStartDate] = useState("15 August 2026")
   const [whatsappGroupLink, setWhatsappGroupLink] = useState("")
+  const [previewReceiptOpen, setPreviewReceiptOpen] = useState(false)
 
   useEffect(() => {
     const loadSettings = async () => {
@@ -169,89 +178,143 @@ function SuccessContent() {
   const studentName = record?.name || "Student"
   const displayAmount = record?.amount ? `KES ${Number(record.amount).toLocaleString()}` : "—"
   const receiptNumber = record?.receipt_number || record?.reference || ref
+  const officialReceiptNo = formatOfficialReceiptNo({
+    id: record?.id,
+    reference: record?.reference || ref,
+    paid_at: record?.paid_at,
+    created_at: record?.created_at,
+  })
   const receiptEmail = record?.email || "your email"
   const hasLiveWhatsappLink =
     Boolean(whatsappGroupLink) && !whatsappGroupLink.includes("chat.whatsapp.com/mock")
 
   // Case 2: Confirmed / Paid ('success')
   if (status === "success") {
+    const receiptRecord: ReceiptData = {
+      id: record?.id,
+      reference: record?.reference || ref,
+      name: studentName,
+      email: record?.email || "",
+      phone: record?.phone,
+      county: record?.county,
+      study_level: record?.study_level,
+      course: record?.course,
+      amount: Number(record?.amount || 0),
+      status: "success",
+      receipt_number: record?.receipt_number,
+      created_at: record?.created_at,
+      paid_at: record?.paid_at,
+    }
+
     return (
-      <div className="w-full max-w-[640px] bg-white border border-[#ebf2f5] p-8 sm:p-10 space-y-7">
-        <div className="flex items-center justify-between gap-4 pb-6 border-b border-[#ebf2f5]">
-          <div className="flex items-center gap-2 text-sm font-normal text-[#0B213F]">
-            <span className="w-1 h-1 bg-[#009698]" aria-hidden="true" />
-            <span>Step 3 of 3 · Enrollment Confirmed</span>
-          </div>
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded bg-teal-50 border border-teal-200 text-sm font-medium text-[#007678]">
-            <MaterialIcon name="check_circle" className="text-base" />
-            <span>Paid</span>
-          </span>
-        </div>
-
-        <div className="space-y-2">
-          <h1 className="text-2xl sm:text-3xl font-semibold text-[#0B213F]">
-            Welcome to MedAssist Academy, {studentName}
-          </h1>
-          <p className="text-base text-gray-600 leading-relaxed">
-            Your tuition payment has been verified via Paystack and your spot in the cohort is officially reserved.
-          </p>
-        </div>
-
-        {/* Receipt Summary */}
-        <dl className="bg-[#f8fbfc] border border-[#ebf2f5] p-5 sm:p-6 space-y-3.5 text-sm">
-          <div className="flex justify-between gap-4">
-            <dt className="text-gray-500">Amount Paid</dt>
-            <dd className="font-semibold text-[#009698]">{displayAmount}</dd>
-          </div>
-          {record?.course && (
-            <div className="flex justify-between gap-4 border-t border-[#ebf2f5] pt-3">
-              <dt className="text-gray-500">Programme</dt>
-              <dd className="font-medium text-[#0B213F] text-right">{record.course}</dd>
+      <>
+        <div className="w-full max-w-[640px] bg-white border border-[#ebf2f5] p-8 sm:p-10 space-y-7">
+          <div className="flex items-center justify-between gap-4 pb-6 border-b border-[#ebf2f5]">
+            <div className="flex items-center gap-2 text-sm font-normal text-[#0B213F]">
+              <span className="w-1 h-1 bg-[#009698]" aria-hidden="true" />
+              <span>Step 3 of 3 · Enrollment Confirmed</span>
             </div>
-          )}
-          <div className="flex justify-between gap-4 border-t border-[#ebf2f5] pt-3">
-            <dt className="text-gray-500">Cohort Start Date</dt>
-            <dd className="font-medium text-[#0B213F] text-right">{courseStartDate}</dd>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded bg-teal-50 border border-teal-200 text-sm font-medium text-[#007678]">
+              <MaterialIcon name="check_circle" className="text-base" />
+              <span>Paid</span>
+            </span>
           </div>
-          <div className="flex justify-between gap-4 border-t border-[#ebf2f5] pt-3">
-            <dt className="text-gray-500">Receipt / Reference</dt>
-            <dd className="font-mono text-[#0B213F] text-right break-all">{receiptNumber}</dd>
-          </div>
-          <div className="flex justify-between gap-4 border-t border-[#ebf2f5] pt-3">
-            <dt className="text-gray-500">Confirmation Email</dt>
-            <dd className="font-medium text-[#0B213F] text-right break-all">{receiptEmail}</dd>
-          </div>
-        </dl>
 
-        {/* Cohort Access CTA — strictly gated to verified payments */}
-        <div className="space-y-3 pt-1">
-          {hasLiveWhatsappLink ? (
+          <div className="space-y-2">
+            <h1 className="text-2xl sm:text-3xl font-semibold text-[#0B213F]">
+              Welcome to MedAssist Academy, {studentName}
+            </h1>
+            <p className="text-base text-gray-600 leading-relaxed">
+              Your tuition payment has been verified via Paystack and your spot in the cohort is officially reserved.
+            </p>
+          </div>
+
+          {/* Receipt Summary */}
+          <dl className="bg-[#f8fbfc] border border-[#ebf2f5] p-5 sm:p-6 space-y-3.5 text-sm">
+            <div className="flex justify-between gap-4">
+              <dt className="text-gray-500">Official Receipt No.</dt>
+              <dd className="font-mono font-semibold text-[#0B213F] text-right">{officialReceiptNo}</dd>
+            </div>
+            <div className="flex justify-between gap-4 border-t border-[#ebf2f5] pt-3">
+              <dt className="text-gray-500">Amount Paid</dt>
+              <dd className="font-semibold text-[#009698]">{displayAmount}</dd>
+            </div>
+            {record?.course && (
+              <div className="flex justify-between gap-4 border-t border-[#ebf2f5] pt-3">
+                <dt className="text-gray-500">Programme</dt>
+                <dd className="font-medium text-[#0B213F] text-right">{record.course}</dd>
+              </div>
+            )}
+            <div className="flex justify-between gap-4 border-t border-[#ebf2f5] pt-3">
+              <dt className="text-gray-500">Cohort Start Date</dt>
+              <dd className="font-medium text-[#0B213F] text-right">{courseStartDate}</dd>
+            </div>
+            <div className="flex justify-between gap-4 border-t border-[#ebf2f5] pt-3">
+              <dt className="text-gray-500">Gateway Receipt / Ref</dt>
+              <dd className="font-mono text-[#0B213F] text-right break-all">{receiptNumber}</dd>
+            </div>
+            <div className="flex justify-between gap-4 border-t border-[#ebf2f5] pt-3">
+              <dt className="text-gray-500">Receipt Emailed To</dt>
+              <dd className="font-medium text-[#0B213F] text-right break-all">{receiptEmail}</dd>
+            </div>
+          </dl>
+
+          {/* Official Fee Receipt View & PDF Download Actions */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button
+              type="button"
+              onClick={() => setPreviewReceiptOpen(true)}
+              className="min-h-[48px] inline-flex items-center justify-center gap-2 px-5 py-3 rounded bg-[#0B213F] hover:bg-[#061527] text-white text-sm font-medium transition-colors cursor-pointer"
+            >
+              <MaterialIcon name="receipt_long" className="text-lg" />
+              <span>View Official Receipt</span>
+            </button>
             <a
-              href={whatsappGroupLink}
+              href={`/receipt/${encodeURIComponent(receiptRecord.reference)}?print=1`}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full min-h-[48px] inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded bg-[#009698] hover:bg-[#0B213F] text-white text-base font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#009698]"
+              className="min-h-[48px] inline-flex items-center justify-center gap-2 px-5 py-3 rounded border border-[#cbd5e1] bg-white hover:bg-[#f8fbfc] text-sm font-medium text-[#0B213F] transition-colors"
             >
-              <MaterialIcon name="forum" className="text-xl" />
-              <span>Join Official Cohort WhatsApp Group</span>
-              <MaterialIcon name="arrow_forward" className="text-base" />
+              <MaterialIcon name="print" className="text-lg text-[#009698]" />
+              <span>Download / Print PDF</span>
             </a>
-          ) : (
-            <div className="p-4 rounded bg-[#f8fbfc] border border-[#ebf2f5] text-sm text-gray-600 leading-relaxed">
-              We have sent your onboarding instructions and official Cohort WhatsApp invite link to{" "}
-              <strong className="text-[#0B213F]">{receiptEmail}</strong>.
-            </div>
-          )}
+          </div>
 
-          <button
-            type="button"
-            onClick={() => router.push("/")}
-            className="w-full min-h-[48px] px-6 py-3 rounded border border-[#ebf2f5] bg-white hover:bg-[#f8fbfc] text-base font-medium text-[#0B213F] transition-colors"
-          >
-            Return to Homepage
-          </button>
+          {/* Cohort Access CTA — strictly gated to verified payments */}
+          <div className="space-y-3 pt-1">
+            {hasLiveWhatsappLink ? (
+              <a
+                href={whatsappGroupLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full min-h-[48px] inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded bg-[#009698] hover:bg-[#0B213F] text-white text-base font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#009698]"
+              >
+                <MaterialIcon name="forum" className="text-xl" />
+                <span>Join Official Cohort WhatsApp Group</span>
+                <MaterialIcon name="arrow_forward" className="text-base" />
+              </a>
+            ) : (
+              <div className="p-4 rounded bg-[#f8fbfc] border border-[#ebf2f5] text-sm text-gray-600 leading-relaxed">
+                We have sent your official fee receipt and onboarding instructions to{" "}
+                <strong className="text-[#0B213F]">{receiptEmail}</strong>.
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={() => router.push("/")}
+              className="w-full min-h-[48px] px-6 py-3 rounded border border-[#ebf2f5] bg-white hover:bg-[#f8fbfc] text-base font-medium text-[#0B213F] transition-colors cursor-pointer"
+            >
+              Return to Homepage
+            </button>
+          </div>
         </div>
-      </div>
+
+        <ReceiptModal
+          record={previewReceiptOpen ? receiptRecord : null}
+          onClose={() => setPreviewReceiptOpen(false)}
+        />
+      </>
     )
   }
 

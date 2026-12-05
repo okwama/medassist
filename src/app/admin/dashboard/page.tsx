@@ -8,8 +8,6 @@ import {
   LogOut01,
   SearchMd,
   AlertCircle,
-  Printer,
-  X,
   BarChartSquare02,
   Shield01,
   Settings01,
@@ -19,6 +17,8 @@ import { Button } from '@/components/base/buttons/button'
 import { Input } from '@/components/base/input/input'
 import { Badge } from '@/components/base/badges/badges'
 import { NavItemBase } from '@/components/application/app-navigation/base-components/nav-item'
+import { ReceiptModal } from '@/components/receipt/receipt-modal'
+import { formatOfficialReceiptNo } from '@/lib/receipt'
 
 interface Payment {
   id: number
@@ -341,8 +341,9 @@ export default function AdminDashboard() {
                         <td className="px-5 py-3.5 font-bold text-text-primary">
                           KES {p.amount.toLocaleString()}
                         </td>
-                        <td className="px-5 py-3.5 font-mono text-[#00A3A3] text-xs">
-                          {p.receipt_number || <span className="text-text-tertiary">—</span>}
+                        <td className="px-5 py-3.5 font-mono text-xs">
+                          <div className="text-[#009698] font-semibold">{formatOfficialReceiptNo(p)}</div>
+                          {p.receipt_number && <div className="text-[10px] text-text-tertiary">GW: {p.receipt_number}</div>}
                         </td>
                         <td className="px-5 py-3.5">
                           <StatusBadge status={p.status} />
@@ -391,67 +392,12 @@ export default function AdminDashboard() {
         </main>
       </div>
 
-      {/* ── Receipt Modal ────────────────────────────────────────── */}
-      {selectedReceipt && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-bg-primary border border-border-secondary rounded-2xl w-full max-w-[420px] p-6 space-y-5 shadow-2xl animate-in fade-in zoom-in-95 duration-200">
-            <div className="flex justify-between items-start">
-              <div className="flex items-center gap-3">
-                <div className="size-10 rounded-xl bg-utility-brand-50 flex items-center justify-center">
-                  <span className="text-[#00A3A3] font-black text-sm">M</span>
-                </div>
-                <div>
-                  <h3 className="font-bold text-text-primary text-sm">MedAssist Academy</h3>
-                  <p className="text-xs text-text-tertiary">Official Payment Receipt</p>
-                </div>
-              </div>
-              <button onClick={() => setSelectedReceipt(null)} className="text-text-tertiary hover:text-text-primary p-1.5 rounded-lg hover:bg-bg-secondary transition cursor-pointer">
-                <X className="size-4" />
-              </button>
-            </div>
-
-            <div className="bg-bg-secondary rounded-xl p-5 border border-border-secondary space-y-4 text-xs">
-              <div className="flex justify-between items-center pb-3 border-b border-border-secondary">
-                <span className="text-text-tertiary font-medium">Receipt No:</span>
-                <span className="font-mono font-bold text-[#00A3A3] text-sm">{selectedReceipt.receipt_number || selectedReceipt.reference}</span>
-              </div>
-              <div className="space-y-2.5">
-                {([
-                  ['Student Name', selectedReceipt.name],
-                  ['Email', selectedReceipt.email],
-                  ['Phone', selectedReceipt.phone],
-                  ['Location', selectedReceipt.county],
-                  ['Study Level', selectedReceipt.study_level],
-                  ['Ref ID', selectedReceipt.reference],
-                  ['Date & Time', new Date(selectedReceipt.paid_at || selectedReceipt.created_at).toLocaleString()],
-                ] as [string, string][]).map(([label, value]) => (
-                  <div key={label} className="flex justify-between gap-4">
-                    <span className="text-text-tertiary shrink-0">{label}:</span>
-                    <span className="font-semibold text-text-primary text-right truncate max-w-[220px]">{value}</span>
-                  </div>
-                ))}
-              </div>
-              <div className="flex justify-between items-center pt-3 border-t border-border-secondary">
-                <span className="font-bold text-text-primary">Amount Paid:</span>
-                <span className="font-extrabold text-[#00A3A3] text-base">KES {selectedReceipt.amount.toLocaleString()}</span>
-              </div>
-            </div>
-
-            <div className="flex justify-center">
-              <Badge color="success" type="pill-color" size="md">✓ Payment Confirmed</Badge>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <Button color="secondary" size="md" iconLeading={Printer} onClick={() => window.print()}>
-                Print
-              </Button>
-              <Button color="primary" size="md" onClick={() => setSelectedReceipt(null)}>
-                Close
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* ── Unified A4 Receipt Modal ─────────────────────────────── */}
+      <ReceiptModal
+        record={selectedReceipt}
+        onClose={() => setSelectedReceipt(null)}
+        allowResendEmail
+      />
     </div>
   )
 }
