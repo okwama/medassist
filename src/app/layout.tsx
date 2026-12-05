@@ -1,28 +1,26 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Manrope, Plus_Jakarta_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import { RouteProvider } from "@/providers/router-provider";
 import { Theme } from "@/providers/theme";
 import "@/styles/globals.css";
 import { cx } from "@/utils/cx";
 
-const inter = Inter({
-    subsets: ["latin"],
-    display: "swap",
-    variable: "--font-inter",
-});
-
-const manrope = Manrope({
-    subsets: ["latin"],
+const manrope = localFont({
+    src: [
+        {
+            path: "../fonts/manrope-latin-ext.woff2",
+            weight: "200 800",
+            style: "normal",
+        },
+        {
+            path: "../fonts/manrope-latin.woff2",
+            weight: "200 800",
+            style: "normal",
+        },
+    ],
     display: "swap",
     variable: "--font-manrope",
-    weight: ["300", "400", "500", "600", "700", "800"],
-});
-
-const plusJakarta = Plus_Jakarta_Sans({
-    subsets: ["latin"],
-    display: "swap",
-    variable: "--font-display",
-    weight: ["400", "500", "600", "700", "800"],
+    fallback: ["-apple-system", "Segoe UI", "Roboto", "Arial", "sans-serif"],
 });
 
 export const metadata: Metadata = {
@@ -54,7 +52,7 @@ export default function RootLayout({
                     href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200"
                 />
             </head>
-            <body suppressHydrationWarning className={cx(inter.variable, manrope.variable, plusJakarta.variable, "bg-white text-slate-900 antialiased font-sans")}>
+            <body suppressHydrationWarning className={cx(manrope.variable, "bg-white text-slate-900 antialiased font-sans")}>
                 <RouteProvider>
                     <Theme>{children}</Theme>
                 </RouteProvider>
