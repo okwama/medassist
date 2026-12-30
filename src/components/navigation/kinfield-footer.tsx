@@ -79,7 +79,7 @@ export function KinfieldFooter() {
             </p>
             <div className="pt-2 text-sm text-gray-400 space-y-1">
               <p className="text-gray-300 font-medium">Nairobi, Kenya · Global Remote Delivery</p>
-              <p>Direct Inquiries: medassistacademy@gmail.com</p>
+              <p>Direct Inquiries: info@medassistva.co.ke</p>
             </div>
           </div>
 

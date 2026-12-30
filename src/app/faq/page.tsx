@@ -8,57 +8,59 @@ import { KinfieldFooter } from "@/components/navigation/kinfield-footer"
 import { KinfieldButton } from "@/components/base/buttons/kinfield-button"
 import { ScrollReveal } from "@/components/marketing/scroll-reveal"
 import { MaterialIcon } from "@/components/base/icon/material-icon"
-
-const faqData = [
-  {
-    q: "What is this programme about?",
-    a: "This is a 6-week live online training programme designed to equip you with practical medical VA skills, hands-on learning, and a strong portfolio foundation. It is a training-first programme and does not include agency placement."
-  },
-  {
-    q: "Who is this course for?",
-    a: "This course is open to anyone interested in breaking into the healthcare virtual assistance space, including medical and nursing students, recent graduates, working professionals looking to pivot into remote healthcare work, and anyone ready to build a marketable skill set in the medical industry."
-  },
-  {
-    q: "Do I need a medical background to enrol?",
-    a: "No. A medical background is helpful but not required. What matters most is your willingness to learn, show up consistently, and commit to the 6 weeks. The programme is structured to take you from foundational knowledge to job-ready skills."
-  },
-  {
-    q: "How long is the course and when are classes held?",
-    a: "The course runs for 6 weeks, starting August 15, 2026. Live interactive Zoom sessions are held every Saturday and Sunday from 7:00 PM to 8:00 PM (EAT). Full session recordings are provided if you miss a class."
-  },
-  {
-    q: "Which platform and software will we train on?",
-    a: "Sessions take place live via Zoom. Hands-on practical assignments are performed inside DrChrono EHR, CoverMyMeds for electronic prior authorizations, and Availity for insurance verification of benefits."
-  },
-  {
-    q: "What will I walk away with upon graduation?",
-    a: "Upon successful completion you will receive a verified Certificate of Completion and a finished career portfolio containing 5 practical clinical work samples ready to attach to your Upwork proposals and job applications."
-  },
-  {
-    q: "How much does the course cost and how do I pay?",
-    a: "The full 6-week course tuition is KES 8,000. Payment is completed securely via Paystack supporting instant M-Pesa or debit/credit card payments. Installment plans are available upon request."
-  },
-  {
-    q: "Will there be assessments and feedback?",
-    a: "Yes. Every module features hands-on exercises (e.g. drafting clinical SOAP notes, verifying insurance benefits, prior auth forms) that are reviewed with direct feedback from instructor Purity."
-  },
-  {
-    q: "Will there be a community or WhatsApp group?",
-    a: "Yes. All enrolled students receive an immediate redirect and email invitation to join our official Cohort 1 WhatsApp community where study materials, reminders, and Zoom links are shared."
-  },
-  {
-    q: "Can I join classes on my mobile phone?",
-    a: "Yes. You can participate via smartphone, tablet, laptop, or desktop. A laptop or computer is recommended for completing EHR software assignments."
-  },
-  {
-    q: "Does completing this course guarantee me a job?",
-    a: "No. MedAssist Academy provides career-focused training and verified portfolio preparation rather than agency placement or guaranteed hiring. We give you the authentic skills and work samples required to succeed in your job search."
-  },
-]
+import { usePublicSettings } from "@/hooks/use-public-settings"
 
 export default function FAQPage() {
   const router = useRouter()
+  const { cohortName, courseStartDate, coursePrice } = usePublicSettings()
   const [openFaq, setOpenFaq] = useState<number | null>(0)
+
+  const faqData = [
+    {
+      q: "What is this programme about?",
+      a: "This is a 6-week live online training programme designed to equip you with practical medical VA skills, hands-on learning, and a strong portfolio foundation. It is a training-first programme and does not include agency placement.",
+    },
+    {
+      q: "Who is this course for?",
+      a: "This course is open to anyone interested in breaking into the healthcare virtual assistance space, including medical and nursing students, recent graduates, working professionals looking to pivot into remote healthcare work, and anyone ready to build a marketable skill set in the medical industry.",
+    },
+    {
+      q: "Do I need a medical background to enrol?",
+      a: "No. A medical background is helpful but not required. What matters most is your willingness to learn, show up consistently, and commit to the 6 weeks. The programme is structured to take you from foundational knowledge to job-ready skills.",
+    },
+    {
+      q: "How long is the course and when are classes held?",
+      a: `The course runs for 6 weeks, with ${cohortName} starting in ${courseStartDate}. Live interactive Zoom sessions are held every Saturday and Sunday from 7:00 PM to 8:00 PM (EAT). Full session recordings are provided if you miss a class.`,
+    },
+    {
+      q: "Which platform and software will we train on?",
+      a: "Sessions take place live via Zoom. Hands-on practical assignments are performed across leading US cloud EMR platforms, CoverMyMeds for electronic prior authorizations, and Availity for insurance verification, billing, and coding.",
+    },
+    {
+      q: "What will I walk away with upon graduation?",
+      a: "Upon successful completion you will receive a verified Certificate of Completion and a finished career portfolio containing verified clinical work samples ready to attach to your proposals and bids on freelancer platforms such as Upwork and LinkedIn.",
+    },
+    {
+      q: "How much does the course cost and how do I pay?",
+      a: `The full 6-week course tuition is KES ${coursePrice.toLocaleString()}. Payment is completed securely via Paystack supporting instant M-Pesa or debit/credit card payments. Installment plans are available upon request.`,
+    },
+    {
+      q: "Will there be assessments and feedback?",
+      a: "Yes. Every module features hands-on exercises (e.g. drafting clinical SOAP notes, verifying insurance benefits, prior auth forms) that are reviewed with direct feedback from instructor Purity.",
+    },
+    {
+      q: "Will there be a community or WhatsApp group?",
+      a: `Yes. All enrolled students receive an immediate redirect and email invitation to join our official ${cohortName} WhatsApp community where study materials, reminders, and Zoom links are shared.`,
+    },
+    {
+      q: "Can I join classes on my mobile phone?",
+      a: "Yes. You can participate via smartphone, tablet, laptop, or desktop. A laptop or computer is recommended for completing EHR software assignments.",
+    },
+    {
+      q: "Does completing this course guarantee me a job?",
+      a: "No. MedAssist Academy provides career-focused training and verified portfolio preparation rather than agency placement or guaranteed hiring. We give you the authentic skills and work samples required to succeed in your job search.",
+    },
+  ]
 
   return (
     <div className="font-sans antialiased text-[#0B213F] bg-white min-h-screen flex flex-col">
@@ -101,8 +103,8 @@ export default function FAQPage() {
                     <div className="pt-6 border-t border-[#ebf2f5] space-y-3">
                       <div className="flex items-center gap-3 text-sm">
                         <MaterialIcon name="mail" className="text-lg text-[#009698]" />
-                        <a href="mailto:medassistacademy@gmail.com" className="font-medium text-[#0B213F] hover:text-[#009698] transition">
-                          medassistacademy@gmail.com
+                        <a href="mailto:info@medassistva.co.ke" className="font-medium text-[#0B213F] hover:text-[#009698] transition">
+                          info@medassistva.co.ke
                         </a>
                       </div>
                       <div className="flex items-center gap-3 text-sm">
@@ -170,7 +172,7 @@ export default function FAQPage() {
             <div className="max-w-2xl mx-auto space-y-5">
               <h2 className="text-3xl sm:text-4xl lg:text-5xl font-medium">Ready to enroll?</h2>
               <p className="text-gray-300 text-base">
-                Secure your spot for Cohort 1 commencing August 15, 2026.
+                Secure your spot for {cohortName} starting in {courseStartDate}.
               </p>
               <div className="pt-2">
                 <KinfieldButton

@@ -7,7 +7,7 @@ interface CohortCountdownProps {
 }
 
 export function CohortCountdown({
-  targetDateString = "August 15, 2026 09:00:00",
+  targetDateString = "April 1, 2027 09:00:00",
 }: CohortCountdownProps) {
   const [days, setDays] = useState("00")
   const [hours, setHours] = useState("00")

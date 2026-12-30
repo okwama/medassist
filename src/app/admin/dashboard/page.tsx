@@ -125,6 +125,12 @@ export default function AdminDashboard() {
   const [isLoading, setIsLoading]           = useState(true)
   const [error, setError]                   = useState('')
   const [currentPage, setCurrentPage]       = useState(1)
+  const [courseSummary, setCourseSummary]   = useState<{
+    cohortName: string
+    courseStartDate: string
+    coursePrice: number
+    whatsappConfigured: boolean
+  } | null>(null)
   const itemsPerPage = 10
 
   const fetchPayments = useCallback(async () => {
@@ -148,6 +154,21 @@ export default function AdminDashboard() {
 
   useEffect(() => { fetchPayments() }, [fetchPayments])
   useEffect(() => { setCurrentPage(1) }, [search])
+  useEffect(() => {
+    fetch('/api/public/settings', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (!d) return
+        setCourseSummary({
+          cohortName: d.cohortName || 'Cohort 2',
+          courseStartDate: d.courseStartDate || 'April 2027',
+          coursePrice: Number(d.coursePrice || 8000),
+          whatsappConfigured:
+            Boolean(d.whatsappGroupLink) && !String(d.whatsappGroupLink).includes('chat.whatsapp.com/mock'),
+        })
+      })
+      .catch(() => {})
+  }, [])
 
   const handleLogout = async () => {
     try {
@@ -253,6 +274,33 @@ export default function AdminDashboard() {
               {error}
             </div>
           )}
+
+          {/* Active Course Settings Quick Bar */}
+          <div className="bg-bg-primary border border-border-secondary rounded-xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-4 shadow-xs">
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-1.5 text-xs">
+              <div>
+                <span className="text-text-tertiary">Active Intake: </span>
+                <span className="font-bold text-text-primary">
+                  {courseSummary ? `${courseSummary.cohortName} · ${courseSummary.courseStartDate}` : 'Cohort 2 · April 2027'}
+                </span>
+              </div>
+              <div>
+                <span className="text-text-tertiary">Tuition: </span>
+                <span className="font-bold text-[#009698]">
+                  KES {courseSummary ? courseSummary.coursePrice.toLocaleString() : '8,000'}
+                </span>
+              </div>
+              <div>
+                <span className="text-text-tertiary">WhatsApp Group: </span>
+                <span className={`font-semibold ${courseSummary?.whatsappConfigured ? 'text-emerald-600' : 'text-amber-600'}`}>
+                  {courseSummary?.whatsappConfigured ? 'Link Active' : 'Not Set'}
+                </span>
+              </div>
+            </div>
+            <Button size="xs" color="secondary" iconLeading={Settings01} onClick={() => router.push('/admin/settings')}>
+              Edit Course Settings
+            </Button>
+          </div>
 
           {/* Stat Cards — show skeletons while loading */}
           <div className="grid grid-cols-2 md:grid-cols-2 gap-4">

@@ -171,13 +171,13 @@ export function buildFeeBreakdown(totalAmount: number, courseName?: string): Fee
     {
       slNo: 2,
       particulars: 'EHR & Billing Sandbox Lab Fee',
-      description: 'Practical Access (DrChrono EHR, CoverMyMeds & Insurance VOB)',
+      description: 'Practical Access (US Cloud EMRs, CoverMyMeds & Insurance Verification)',
       amount: labFee,
     },
     {
       slNo: 3,
       particulars: 'Capstone Assessment & Portfolio Review',
-      description: '1-on-1 Evaluation of 5 Verified Clinical Work Samples',
+      description: '1-on-1 Evaluation of Verified Clinical Work Samples',
       amount: portfolioFee,
     },
     {

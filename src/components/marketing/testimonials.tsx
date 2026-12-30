@@ -26,7 +26,7 @@ const defaultTestimonials: TestimonialItem[] = [
     cohort: "Cohort 1",
     role: "Graduate · Remote Medical VA",
     rating: 5,
-    review: "I had zero background in US billing before this course. The hands-on practice with DrChrono and CoverMyMeds gave me the exact portfolio samples I needed to win my first contract on Upwork within 3 weeks of finishing.",
+    review: "I had zero background in US billing before this course. The hands-on EMR and CoverMyMeds practice gave me the exact portfolio samples I needed to win my first contract on Upwork within 3 weeks of finishing.",
   },
   {
     name: "Faith Mwangi",

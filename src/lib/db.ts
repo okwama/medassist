@@ -23,7 +23,7 @@ const memoryStore = {
       cohort: "Cohort 1",
       role: "Graduate · Remote Medical VA",
       rating: 5,
-      review: "I had zero background in US billing before this course. The hands-on practice with DrChrono and CoverMyMeds gave me the exact portfolio samples I needed to win my first contract on Upwork within 3 weeks of finishing.",
+      review: "I had zero background in US billing before this course. The hands-on EMR and CoverMyMeds practice gave me the exact portfolio samples I needed to win my first contract on Upwork within 3 weeks of finishing.",
       is_approved: true,
       created_at: new Date().toISOString(),
     },
@@ -49,11 +49,13 @@ const memoryStore = {
     },
   ] as Testimonial[],
   settings: {
+    cohort_name: "Cohort 2",
     course_name: "Medical Virtual Assistant Programme",
     course_price: "8000",
     course_duration: "6 Weeks · Sat & Sun",
-    course_start_date: "15 August 2026",
+    course_start_date: "April 2027",
     whatsapp_group_link: "https://chat.whatsapp.com/mock",
+    hero_image_url: "",
   } as Record<string, string>,
   contactOutbox: [] as any[],
   adminUsers: [
@@ -739,6 +741,7 @@ export async function insertTestimonial(data: {
   avatar_url?: string
   is_approved?: boolean
 }) {
+  await initDb()
   const client = getSqlClient()
   if (!client) {
     const item: Testimonial = {
@@ -751,28 +754,18 @@ export async function insertTestimonial(data: {
     return item
   }
 
-  try {
-    const rows = await client`
-      INSERT INTO testimonials
-        (name, cohort, role, rating, review, avatar_url, is_approved, created_at)
-      VALUES
-        (${data.name}, ${data.cohort}, ${data.role}, ${data.rating}, ${data.review}, ${data.avatar_url ?? null}, ${data.is_approved ?? false}, NOW())
-      RETURNING id, name, cohort, role, rating, review, avatar_url, is_approved, created_at
-    `
-    return rows[0] as Testimonial
-  } catch (err) {
-    const item: Testimonial = {
-      id: memoryStore.testimonials.length + 1,
-      ...data,
-      is_approved: data.is_approved ?? false,
-      created_at: new Date().toISOString(),
-    }
-    memoryStore.testimonials.unshift(item)
-    return item
-  }
+  const rows = await client`
+    INSERT INTO testimonials
+      (name, cohort, role, rating, review, avatar_url, is_approved, created_at)
+    VALUES
+      (${data.name}, ${data.cohort}, ${data.role}, ${data.rating}, ${data.review}, ${data.avatar_url ?? null}, ${data.is_approved ?? false}, NOW())
+    RETURNING id, name, cohort, role, rating, review, avatar_url, is_approved, created_at
+  `
+  return rows[0] as Testimonial
 }
 
 export async function getApprovedTestimonials(): Promise<Testimonial[]> {
+  await initDb()
   const client = getSqlClient()
   if (!client) {
     return memoryStore.testimonials.filter((t) => t.is_approved)
@@ -792,6 +785,7 @@ export async function getApprovedTestimonials(): Promise<Testimonial[]> {
 }
 
 export async function getAllTestimonials(): Promise<Testimonial[]> {
+  await initDb()
   const client = getSqlClient()
   if (!client) {
     return memoryStore.testimonials
@@ -809,7 +803,53 @@ export async function getAllTestimonials(): Promise<Testimonial[]> {
   }
 }
 
+export async function updateTestimonial(
+  id: number,
+  data: {
+    name: string
+    cohort: string
+    role: string
+    rating: number
+    review: string
+    avatar_url?: string | null
+    is_approved?: boolean
+  }
+): Promise<Testimonial | null> {
+  await initDb()
+  const memItem = memoryStore.testimonials.find((t) => t.id === id)
+  if (memItem) {
+    memItem.name = data.name
+    memItem.cohort = data.cohort
+    memItem.role = data.role
+    memItem.rating = data.rating
+    memItem.review = data.review
+    memItem.avatar_url = data.avatar_url ?? undefined
+    if (typeof data.is_approved === 'boolean') {
+      memItem.is_approved = data.is_approved
+    }
+  }
+
+  const client = getSqlClient()
+  if (!client) return memItem ?? null
+
+  const rows = await client`
+    UPDATE testimonials
+    SET
+      name        = ${data.name},
+      cohort      = ${data.cohort},
+      role        = ${data.role},
+      rating      = ${data.rating},
+      review      = ${data.review},
+      avatar_url  = ${data.avatar_url ?? null},
+      is_approved = COALESCE(${data.is_approved ?? null}, is_approved)
+    WHERE id = ${id}
+    RETURNING id, name, cohort, role, rating, review, avatar_url, is_approved, created_at
+  `
+  return (rows[0] as Testimonial) ?? null
+}
+
 export async function updateTestimonialApproval(id: number, isApproved: boolean) {
+  await initDb()
   const item = memoryStore.testimonials.find((t) => t.id === id)
   if (item) item.is_approved = isApproved
 
@@ -828,6 +868,7 @@ export async function updateTestimonialApproval(id: number, isApproved: boolean)
 }
 
 export async function deleteTestimonial(id: number) {
+  await initDb()
   memoryStore.testimonials = memoryStore.testimonials.filter((t) => t.id !== id)
   const client = getSqlClient()
   if (!client) return

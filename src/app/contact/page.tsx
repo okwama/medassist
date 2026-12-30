@@ -7,9 +7,11 @@ import { KinfieldFooter } from "@/components/navigation/kinfield-footer"
 import { KinfieldButton } from "@/components/base/buttons/kinfield-button"
 import { ScrollReveal } from "@/components/marketing/scroll-reveal"
 import { MaterialIcon } from "@/components/base/icon/material-icon"
+import { usePublicSettings } from "@/hooks/use-public-settings"
 
 export default function ContactPage() {
   const router = useRouter()
+  const { cohortName, courseStartDate, coursePrice } = usePublicSettings()
   const [formData, setFormData] = useState({ name: "", email: "", phone: "", message: "" })
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle")
   const [feedbackMsg, setFeedbackMsg] = useState("")
@@ -75,7 +77,7 @@ export default function ContactPage() {
                       We are here to support your career journey.
                     </h2>
                     <p className="text-gray-600 mt-4 leading-relaxed text-base">
-                      Whether you are planning your enrollment for Cohort 1 or seeking advice on healthcare virtual assistant careers, our team is ready to assist.
+                      Whether you are planning your enrollment for {cohortName} or seeking advice on healthcare virtual assistant careers, our team is ready to assist.
                     </p>
                   </div>
 
@@ -86,8 +88,8 @@ export default function ContactPage() {
                       </div>
                       <div>
                         <h4 className="text-sm font-normal text-gray-500">Direct Email</h4>
-                        <a href="mailto:medassistacademy@gmail.com" className="text-base font-medium text-[#0B213F] hover:text-[#009698] transition">
-                          medassistacademy@gmail.com
+                        <a href="mailto:info@medassistva.co.ke" className="text-base font-medium text-[#0B213F] hover:text-[#009698] transition">
+                          info@medassistva.co.ke
                         </a>
                       </div>
                     </div>
@@ -116,9 +118,9 @@ export default function ContactPage() {
                   </div>
 
                   <div className="p-6 rounded-lg bg-[#f8fbfc] border border-[#ebf2f5]">
-                    <h4 className="text-sm font-medium text-[#0B213F] mb-1">Cohort 1 Enrollment Reminder</h4>
+                    <h4 className="text-sm font-medium text-[#0B213F] mb-1">{cohortName} Enrollment</h4>
                     <p className="text-sm text-gray-600 leading-relaxed">
-                      Commences August 15, 2026. Tuition is KES 8,000 for the full 6 weeks.
+                      {cohortName} starting in {courseStartDate}. Tuition is KES {coursePrice.toLocaleString()} for the full 6 weeks.
                     </p>
                   </div>
                 </div>

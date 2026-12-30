@@ -1,9 +1,12 @@
 "use client"
 
 import { useState } from "react"
+import { MaterialIcon } from "@/components/base/icon/material-icon"
 
 interface Module {
+  code: string
   week: string
+  icon: string
   title: string
   tagline: string
   description: string
@@ -14,165 +17,258 @@ interface Module {
 
 const modules: Module[] = [
   {
+    code: "MOD 01",
     week: "Week 1",
+    icon: "description",
     title: "Clinical Documentation & HIPAA Compliance",
-    tagline: "Master SOAP & DAP notes with US healthcare standards",
-    description: "Learn medical terminology, patient confidentiality laws (HIPAA), and how US clinics document patient encounters. You will practice drafting standardized clinical notes that US physicians review and sign off on.",
-    tools: ["HIPAA Standards", "Google Docs Clinical Templates", "Medical Terminology Glossaries"],
-    skills: ["SOAP Note Structuring", "DAP Notes", "Referral & Discharge Summaries", "Patient Confidentiality"],
+    tagline: "Master SOAP & DAP notes under US healthcare privacy standards",
+    description:
+      "Learn medical terminology, patient confidentiality regulations (HIPAA), and how US clinics document patient encounters. You will practice drafting standardized clinical notes that US physicians review and sign off on.",
+    tools: ["HIPAA Privacy Standards", "Clinical Note Templates", "Medical Terminology Glossaries"],
+    skills: [
+      "SOAP Note Structuring",
+      "DAP Progress Notes",
+      "Referral & Discharge Summaries",
+      "HIPAA Patient Confidentiality",
+    ],
     deliverable: "Standardized SOAP & DAP clinical documentation sample for your portfolio.",
   },
   {
+    code: "MOD 02",
     week: "Week 2",
+    icon: "devices",
     title: "EMR / EHR Systems & Patient Coordination",
-    tagline: "Navigate cloud EHRs and manage US clinical schedules",
-    description: "Get hands-on training with electronic medical records (EMR). Learn how to register patients, navigate patient charts, schedule telehealth vs. in-person appointments across US timezones (EST, CST, PST), and handle communication.",
-    tools: ["DrChrono EHR", "Google Calendar (US Timezones)", "VoIP & Patient Portals"],
-    skills: ["Patient Intake & Demographics", "Timezone Scheduling", "EHR Navigation", "Recall Lists"],
+    tagline: "Navigate US cloud EMRs and coordinate multi-provider clinical schedules",
+    description:
+      "Get hands-on training across four widely used US electronic medical record (EMR) platforms. Learn how to register patients, navigate patient charts, schedule telehealth and in-person appointments across US timezones (EST, CST, PST), and manage patient communications.",
+    tools: ["Leading US Cloud EMRs", "Multi-Timezone Calendar Systems", "VoIP & Patient Portals"],
+    skills: [
+      "Patient Intake & Demographics",
+      "US Timezone Scheduling",
+      "Multi-EMR Chart Navigation",
+      "Follow-Up & Recall Coordination",
+    ],
     deliverable: "Completed patient chart setup & multi-provider schedule simulation.",
   },
   {
+    code: "MOD 03",
     week: "Week 3",
-    title: "Insurance Verification of Benefits (VOB)",
-    tagline: "Verify copays, deductibles & coverage before patient visits",
-    description: "Insurance verification is one of the highest-paying skills for medical VAs. Learn how to verify commercial insurance (Aetna, Cigna, Blue Cross Blue Shield) and government plans (Medicare & Medicaid), calculate patient copays, deductibles, and out-of-pocket maximums.",
-    tools: ["Availity Portal", "DrChrono Eligibility Checker", "Payer Portals"],
-    skills: ["Verification of Benefits (VOB)", "Copay & Coinsurance Calculation", "Deductible Tracking", "In-Network vs. Out-of-Network"],
-    deliverable: "Verified VOB summary sheet ready for physician submission.",
+    icon: "verified_user",
+    title: "Insurance Verification, Billing, and Coding",
+    tagline: "Verify coverage, copays & deductibles with an introduction to medical billing & coding",
+    description:
+      "Insurance verification and foundational billing are among the highest-demand skills for medical VAs. Learn how to verify commercial plans (Aetna, Cigna, Blue Cross Blue Shield) and government coverage (Medicare & Medicaid), calculate copays, deductibles, and out-of-pocket maximums, and build a practical introduction to US medical billing workflows and diagnostic/procedure coding.",
+    tools: ["Availity Portal", "Commercial Payer Portals", "ICD-10 & CPT Coding References"],
+    skills: [
+      "Verification of Benefits (VOB)",
+      "Copay & Deductible Calculation",
+      "Intro to Medical Billing Workflows",
+      "Foundational ICD-10 & CPT Coding",
+    ],
+    deliverable: "Verified insurance benefits & foundational billing summary sheet.",
   },
   {
+    code: "MOD 04",
     week: "Week 4",
-    title: "Medical Scribing & Remote Patient Monitoring (RPM)",
-    tagline: "Turn doctor-patient recordings into precise medical charts",
-    description: "Step into the role of a virtual medical scribe. Listen to simulated clinical encounters and transcribe doctor-patient dialogues in real time. Also learn Remote Patient Monitoring (RPM) log tracking for chronic care patients (hypertension, diabetes).",
-    tools: ["Loom / Audio Transcripts", "DrChrono Encounter Forms", "RPM Tracking Sheets"],
-    skills: ["Real-time Medical Scribing", "HPI (History of Present Illness)", "Assessment & Plan Formatting", "RPM Log Verification"],
-    deliverable: "A fully scribed clinical encounter note evaluated by instructor Purity.",
-  },
-  {
-    week: "Week 5",
+    icon: "assignment_turned_in",
     title: "Prior Authorizations & Claims Submission",
     tagline: "Submit medication & procedure authorizations via CoverMyMeds",
-    description: "Understand why insurance claims get held up and how to submit electronic prior authorizations (ePA) for medications and specialist procedures. Learn how to draft letters of medical necessity and submit primary insurance claims.",
+    description:
+      "Understand why insurance approvals get delayed and how to submit electronic prior authorizations (ePA) for prescriptions and specialist procedures. Learn how to assemble supporting clinical documentation, draft letters of medical necessity, and submit clean primary claims.",
     tools: ["CoverMyMeds Portal", "CMS-1500 Claim Forms", "ICD-10 & CPT Code Lookups"],
-    skills: ["Prior Authorization (PA) Submissions", "ICD-10 Diagnostic Coding", "CPT Procedure Pairing", "Letter of Medical Necessity"],
-    deliverable: "Completed CoverMyMeds electronic authorization case study.",
+    skills: [
+      "Electronic Prior Authorizations (ePA)",
+      "ICD-10 Diagnostic Pairing",
+      "CPT Procedure Lookup",
+      "Letters of Medical Necessity",
+    ],
+    deliverable: "Completed CoverMyMeds electronic prior authorization case study.",
   },
   {
+    code: "MOD 05",
+    week: "Week 5",
+    icon: "graphic_eq",
+    title: "Medical Scribing & Remote Patient Monitoring (RPM)",
+    tagline: "Turn doctor-patient encounters into structured clinical charts",
+    description:
+      "Step into the role of a remote medical scribe. Listen to simulated clinical consultations and document physician-patient dialogues accurately. Also learn Remote Patient Monitoring (RPM) vitals tracking and escalation logs for chronic care management (hypertension, diabetes).",
+    tools: ["Clinical Audio Transcripts", "EHR Encounter Templates", "RPM Vitals Tracking Logs"],
+    skills: [
+      "Real-Time Medical Scribing",
+      "HPI (History of Present Illness)",
+      "Assessment & Plan Formatting",
+      "RPM Chronic Care Log Review",
+    ],
+    deliverable: "Fully scribed clinical encounter note evaluated by instructor Purity.",
+  },
+  {
+    code: "MOD 06",
     week: "Week 6",
+    icon: "folder_open",
     title: "Denial Management, Capstone & Career Portfolio",
-    tagline: "Appeal denied claims, polish your CV & launch your Upwork profile",
-    description: "Learn the revenue cycle management (RCM) workflows: why claims are denied, how to correct clearinghouse errors, and how to file appeals. In the final days, assemble your 5 work samples into a professional portfolio, optimize your Upwork profile, and prepare for client interviews.",
-    tools: ["Upwork Client Pitching", "Canva Portfolio Templates", "LinkedIn Healthcare VA Setup"],
-    skills: ["Denial Reason Codes & Appeals", "Portfolio Presentation", "Upwork Proposal Writing", "Contract Negotiation"],
-    deliverable: "Published, verified Medical VA portfolio + Certificate of Completion.",
+    tagline: "Resolve claim denials and launch your portfolio across global freelancer platforms",
+    description:
+      "Learn end-to-end revenue cycle management (RCM) follow-up: why claims get denied, how to resolve clearinghouse rejections, and how to submit structured appeals. In the final sessions, compile your verified work samples into a polished client-facing portfolio, optimize your presence on freelancer platforms such as Upwork and LinkedIn, and practice technical client interviews.",
+    tools: ["Upwork & LinkedIn Profiles", "Client Portfolio Templates", "Freelancer Proposal Frameworks"],
+    skills: [
+      "Denial Reason Codes & Appeals",
+      "Clinical Portfolio Presentation",
+      "Freelancer Proposal & Bid Writing",
+      "Remote Contract Readiness",
+    ],
+    deliverable: "Published, verified Medical VA portfolio + Official Certificate of Completion.",
   },
 ]
 
 export function CourseDescriptions() {
-  const [selectedWeek, setSelectedWeek] = useState(0)
+  const [openWeeks, setOpenWeeks] = useState<number[]>([0])
+
+  const allExpanded = openWeeks.length === modules.length
+
+  const toggleWeek = (idx: number) => {
+    setOpenWeeks((prev) =>
+      prev.includes(idx) ? prev.filter((i) => i !== idx) : [...prev, idx]
+    )
+  }
+
+  const toggleAll = () => {
+    setOpenWeeks(allExpanded ? [0] : modules.map((_, i) => i))
+  }
 
   return (
-    <section id="curriculum" className="py-20 px-6 max-w-6xl mx-auto">
-      <div className="text-center max-w-3xl mx-auto mb-14">
-        <span className="text-[#009698] bg-[#009698]/10 font-medium text-xs tracking-wider uppercase px-3.5 py-1.5 rounded-full">
-          Comprehensive 6-Week Curriculum
-        </span>
-        <h2 className="text-3xl md:text-4xl font-extrabold text-[#0B213F] font-display mt-4 mb-3 tracking-tight">
-          Everything you learn to become a hired Medical VA
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+      {/* Left Column: Sticky Kinfield Section Header */}
+      <div className="lg:col-span-4 lg:sticky lg:top-28 space-y-5">
+        <div className="flex items-center gap-2 text-sm font-normal text-[#0B213F]">
+          <span className="w-1 h-1 bg-[#009698]" aria-hidden="true" />
+          <span>Core Curriculum</span>
+        </div>
+
+        <h2 className="text-3xl sm:text-4xl font-medium text-[#0B213F] leading-tight">
+          6-Week Module Syllabus
         </h2>
-        <p className="text-base text-gray-600 max-w-xl mx-auto leading-relaxed">
-          Designed for live hands-on practice. Every weekend you master real clinical software, complete assignments, and add a verified piece to your portfolio.
-        </p>
-      </div>
 
-      {/* Week Selector Tabs - Unslop quiet pill tabs */}
-      <div className="flex overflow-x-auto pb-4 gap-2 md:justify-center no-scrollbar mb-8">
-        {modules.map((mod, idx) => (
+        <p className="text-base text-gray-600 leading-relaxed">
+          Every weekend combines live Zoom instruction with guided practical assignments so you build verified clinical and administrative work samples week by week.
+        </p>
+
+        <div className="pt-2">
           <button
-            key={mod.week}
             type="button"
-            onClick={() => setSelectedWeek(idx)}
-            className={`px-5 py-2.5 rounded-lg text-sm font-medium whitespace-nowrap transition-all ${
-              selectedWeek === idx
-                ? "bg-[#0B213F] text-white shadow-sm"
-                : "bg-gray-100 text-gray-700 hover:bg-gray-200/80"
-            }`}
+            onClick={toggleAll}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded border border-[#ebf2f5] bg-white hover:border-[#009698]/40 text-sm font-medium text-[#0B213F] transition-colors cursor-pointer"
           >
-            {mod.week}
+            <MaterialIcon
+              name={allExpanded ? "unfold_less" : "unfold_more"}
+              className="text-base text-[#009698]"
+            />
+            <span>{allExpanded ? "Collapse Modules" : "Expand All 6 Weeks"}</span>
           </button>
-        ))}
+        </div>
       </div>
 
-      {/* Active Module Detail Card - Editorial styling, clean surface, zero harsh hairline */}
-      <div className="bg-white rounded-2xl shadow-[0_4px_24px_rgba(11,33,63,0.06)] border border-gray-100 p-6 md:p-10 transition-all">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-gray-100 pb-6 mb-6">
-          <div>
-            <div className="inline-block text-xs font-semibold text-[#009698] tracking-wider uppercase mb-1">
-              {modules[selectedWeek].week} Curriculum
-            </div>
-            <h3 className="text-2xl md:text-3xl font-bold text-[#0B213F] font-display">
-              {modules[selectedWeek].title}
-            </h3>
-            <p className="text-sm md:text-base text-gray-500 mt-1">
-              {modules[selectedWeek].tagline}
-            </p>
-          </div>
-          <div className="bg-[#009698]/10 text-[#009698] px-3.5 py-1.5 rounded-lg text-xs font-semibold self-start md:self-auto">
-            Live interactive Zoom
-          </div>
-        </div>
+      {/* Right Column: Scannable Architectural Accordion Ledger */}
+      <div className="lg:col-span-8 bg-white border border-[#ebf2f5] divide-y divide-[#ebf2f5]">
+        {modules.map((mod, idx) => {
+          const isOpen = openWeeks.includes(idx)
+          const panelId = `syllabus-panel-${idx}`
 
-        <p className="text-gray-700 leading-relaxed text-base mb-8">
-          {modules[selectedWeek].description}
-        </p>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-          <div className="bg-gray-50/70 rounded-xl p-5 border border-gray-100/80">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-gray-400 mb-3">
-              Key skills acquired
-            </h4>
-            <ul className="space-y-2">
-              {modules[selectedWeek].skills.map((skill, i) => (
-                <li key={i} className="flex items-center gap-2 text-sm text-gray-800">
-                  <span className="text-[#009698] font-bold">✓</span>
-                  <span>{skill}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="bg-gray-50/70 rounded-xl p-5 border border-gray-100/80">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-gray-400 mb-3">
-              Industry software & tools mastered
-            </h4>
-            <div className="flex flex-wrap gap-2">
-              {modules[selectedWeek].tools.map((tool, i) => (
-                <span
-                  key={i}
-                  className="bg-white border border-gray-200/80 text-gray-800 text-xs font-medium px-3 py-1.5 rounded-lg shadow-2xs"
+          return (
+            <div key={mod.code} className="transition-colors">
+              <h3>
+                <button
+                  type="button"
+                  onClick={() => toggleWeek(idx)}
+                  aria-expanded={isOpen}
+                  aria-controls={panelId}
+                  className="w-full text-left p-6 sm:p-7 flex items-start justify-between gap-4 hover:bg-[#f8fbfc]/70 transition-colors group cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#009698]"
                 >
-                  {tool}
-                </span>
-              ))}
-            </div>
-          </div>
-        </div>
+                  <div className="flex items-start gap-4 min-w-0">
+                    <span
+                      aria-hidden="true"
+                      className="w-6 text-xl font-light text-gray-400 group-hover:text-[#009698] transition-colors shrink-0 mt-0.5"
+                    >
+                      {isOpen ? "−" : "+"}
+                    </span>
 
-        <div className="bg-gradient-to-r from-[#e6f6f6] to-[#f0faf8] rounded-xl p-5 border border-[#00A3A3]/20 flex items-start md:items-center gap-4">
-          <div className="size-10 rounded-full bg-[#00A3A3] text-white flex items-center justify-center shrink-0">
-            📁
-          </div>
-          <div>
-            <h5 className="text-xs font-bold uppercase tracking-wider text-[#008282]">
-              Tangible Portfolio Deliverable
-            </h5>
-            <p className="text-sm font-medium text-gray-900 mt-0.5">
-              {modules[selectedWeek].deliverable}
-            </p>
-          </div>
-        </div>
+                    <div className="space-y-1 min-w-0">
+                      <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-[#009698]">
+                        <span>{mod.code}</span>
+                        <span className="text-gray-300">·</span>
+                        <span>{mod.week}</span>
+                        <span className="text-gray-300">·</span>
+                        <span className="font-sans text-gray-500">Live Interactive Zoom</span>
+                      </div>
+                      <div className="text-lg sm:text-xl font-medium text-[#0B213F] group-hover:text-[#009698] transition-colors">
+                        {mod.title}
+                      </div>
+                      <p className="text-sm text-gray-500 font-normal">{mod.tagline}</p>
+                    </div>
+                  </div>
+
+                  <div className="hidden sm:flex w-10 h-10 rounded bg-[#f8fbfc] border border-[#ebf2f5] items-center justify-center shrink-0">
+                    <MaterialIcon name={mod.icon} className="text-lg text-[#0B213F]" />
+                  </div>
+                </button>
+              </h3>
+
+              {isOpen && (
+                <div
+                  id={panelId}
+                  className="px-6 sm:px-7 pb-7 pt-1 sm:pl-16 space-y-6 border-t border-[#ebf2f5]/60 bg-white"
+                >
+                  <p className="text-base text-gray-600 leading-relaxed pt-4">{mod.description}</p>
+
+                  {/* Skills & Tools Architectural 2-Column Split */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
+                    <div className="p-5 bg-[#f8fbfc] border border-[#ebf2f5] space-y-3">
+                      <h4 className="text-sm font-medium text-[#0B213F]">Key Competencies</h4>
+                      <ul className="space-y-2 text-sm text-gray-600">
+                        {mod.skills.map((skill) => (
+                          <li key={skill} className="flex items-start gap-2.5">
+                            <MaterialIcon
+                              name="check"
+                              className="text-base text-[#009698] shrink-0 mt-0.5"
+                            />
+                            <span>{skill}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <div className="p-5 bg-[#f8fbfc] border border-[#ebf2f5] space-y-3">
+                      <h4 className="text-sm font-medium text-[#0B213F]">
+                        Platforms &amp; Frameworks
+                      </h4>
+                      <div className="flex flex-wrap gap-2">
+                        {mod.tools.map((tool) => (
+                          <span
+                            key={tool}
+                            className="px-3 py-1.5 rounded bg-white border border-[#ebf2f5] text-xs font-medium text-[#0B213F]"
+                          >
+                            {tool}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Portfolio Deliverable Row */}
+                  <div className="p-4 bg-[#f8fbfc] border border-[#ebf2f5] flex items-start gap-3.5">
+                    <div className="w-9 h-9 rounded bg-white border border-[#ebf2f5] flex items-center justify-center shrink-0">
+                      <MaterialIcon name="task_alt" className="text-lg text-[#009698]" />
+                    </div>
+                    <div className="text-sm">
+                      <span className="font-medium text-[#0B213F]">Portfolio Deliverable: </span>
+                      <span className="text-gray-600">{mod.deliverable}</span>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          )
+        })}
       </div>
-    </section>
+    </div>
   )
 }

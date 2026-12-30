@@ -45,7 +45,7 @@ async function getEmailContext() {
     ),
     startDate: await getSiteSetting(
       'course_start_date',
-      process.env.COURSE_START_DATE || '15 August 2026'
+      process.env.COURSE_START_DATE || 'April 2027'
     ),
   }
 }
@@ -119,7 +119,7 @@ export async function sendStudentEmail(
                   <div style="font-size:19px;font-weight:800;color:#0B213F;">MedAssist Academy</div>
                   <div style="font-size:12px;color:#475569;margin-top:4px;line-height:1.5;">
                     Healthcare Virtual Assistant Academy · Nairobi, Kenya<br/>
-                    medassistva.co.ke · medassistacademy@gmail.com
+                    medassistva.co.ke · info@medassistva.co.ke
                   </div>
                 </td>
                 <td style="vertical-align:top;text-align:right;">
@@ -243,7 +243,7 @@ export async function sendClientNotification(record: PaymentRecord) {
 
   const { error } = await resend.emails.send({
     from: process.env.EMAIL_FROM?.trim() || 'MedAssist Academy <onboarding@resend.dev>',
-    to: process.env.CLIENT_NOTIFY_EMAIL?.trim() || 'medassistacademy@gmail.com',
+    to: process.env.CLIENT_NOTIFY_EMAIL?.trim() || 'info@medassistva.co.ke',
     subject: `New Enrollment (${officialReceiptNo}) — ${record.name} · KES ${Number(record.amount).toLocaleString()}`,
     html: `
       <div style="font-family:Manrope,-apple-system,Segoe UI,sans-serif;max-width:600px;margin:0 auto;padding:28px;color:#0B213F;border:1px solid #cbd5e1;">
@@ -289,7 +289,7 @@ export async function sendContactInquiryEmail(payload: { name: string; email: st
 
   const { error } = await resend.emails.send({
     from: process.env.EMAIL_FROM?.trim() || 'MedAssist Academy <onboarding@resend.dev>',
-    to: process.env.CONTACT_EMAIL || process.env.CLIENT_NOTIFY_EMAIL || 'medassistacademy@gmail.com',
+    to: process.env.CONTACT_EMAIL || process.env.CLIENT_NOTIFY_EMAIL || 'info@medassistva.co.ke',
     replyTo: payload.email,
     subject: `New inquiry from ${payload.name}`,
     html: `

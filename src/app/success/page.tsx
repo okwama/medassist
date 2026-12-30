@@ -43,7 +43,7 @@ function SuccessContent() {
   const [isLoading, setIsLoading] = useState(true)
   const [isRechecking, setIsRechecking] = useState(false)
   const [lookupError, setLookupError] = useState("")
-  const [courseStartDate, setCourseStartDate] = useState("15 August 2026")
+  const [courseStartDate, setCourseStartDate] = useState("April 2027")
   const [whatsappGroupLink, setWhatsappGroupLink] = useState("")
   const [previewReceiptOpen, setPreviewReceiptOpen] = useState(false)
 
@@ -53,7 +53,7 @@ function SuccessContent() {
         const res = await fetch("/api/public/settings")
         if (!res.ok) return
         const data = await res.json()
-        setCourseStartDate(data.courseStartDate || "15 August 2026")
+        setCourseStartDate(data.courseStartDate || "April 2027")
         setWhatsappGroupLink(data.whatsappGroupLink || "")
       } catch (err) {
         console.error("Failed to load public settings", err)

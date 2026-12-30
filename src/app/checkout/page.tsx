@@ -37,7 +37,7 @@ export default function CheckoutPage() {
   // Dynamic course settings
   const [courseName, setCourseName] = useState("Medical Virtual Assistant Programme")
   const [courseDuration, setCourseDuration] = useState("6 Weeks · Sat & Sun")
-  const [courseStartDate, setCourseStartDate] = useState("15 August 2026")
+  const [courseStartDate, setCourseStartDate] = useState("April 2027")
   const [coursePrice, setCoursePrice] = useState(8000)
   const [lightweightMode, setLightweightMode] = useState(false)
 
@@ -73,7 +73,7 @@ export default function CheckoutPage() {
         const data = await res.json()
         setCourseName(data.courseName || "Medical Virtual Assistant Programme")
         setCourseDuration(data.courseDuration || "6 Weeks · Sat & Sun")
-        setCourseStartDate(data.courseStartDate || "15 August 2026")
+        setCourseStartDate(data.courseStartDate || "April 2027")
         setCoursePrice(Number(data.coursePrice || 8000))
         setLightweightMode(Boolean(data.lightweightMode))
       } catch (err) {
@@ -261,11 +261,11 @@ export default function CheckoutPage() {
                   </li>
                   <li className="flex items-center gap-2.5">
                     <MaterialIcon name="check" className="text-base text-[#009698]" />
-                    <span>Hands-on DrChrono EHR & CoverMyMeds lab practice</span>
+                    <span>Hands-on US cloud EMR &amp; CoverMyMeds lab practice</span>
                   </li>
                   <li className="flex items-center gap-2.5">
                     <MaterialIcon name="check" className="text-base text-[#009698]" />
-                    <span>5 verified clinical work samples & completion certificate</span>
+                    <span>Verified clinical work samples &amp; completion certificate</span>
                   </li>
                 </ul>
               </div>

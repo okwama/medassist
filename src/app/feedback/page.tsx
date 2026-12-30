@@ -8,7 +8,7 @@ import { MaterialIcon } from "@/components/base/icon/material-icon"
 
 export default function StudentFeedbackPage() {
   const [name, setName] = useState("")
-  const [cohort, setCohort] = useState("Cohort 1")
+  const [cohort, setCohort] = useState("Cohort 2")
   const [role, setRole] = useState("")
   const [rating, setRating] = useState(5)
   const [review, setReview] = useState("")
@@ -100,8 +100,8 @@ export default function StudentFeedbackPage() {
                       onChange={(e) => setCohort(e.target.value)}
                       className="w-full px-4 py-2.5 rounded-lg border border-gray-200 text-sm focus:outline-none focus:border-[#009698] bg-white"
                     >
-                      <option value="Cohort 1">Cohort 1 (August 2026)</option>
-                      <option value="Cohort 2">Cohort 2</option>
+                      <option value="Cohort 1">Cohort 1 (2026)</option>
+                      <option value="Cohort 2">Cohort 2 (April 2027)</option>
                       <option value="Private Mentorship">Private Mentorship</option>
                     </select>
                   </div>
@@ -157,7 +157,7 @@ export default function StudentFeedbackPage() {
                     rows={4}
                     value={review}
                     onChange={(e) => setReview(e.target.value)}
-                    placeholder="Tell us about the live sessions, the software practice (DrChrono, CoverMyMeds), Purity's mentorship, and how the course prepared you for global remote work..."
+                    placeholder="Tell us about the live sessions, the hands-on software practice (EMR platforms, CoverMyMeds), Purity's mentorship, and how the course prepared you for global remote work..."
                     className="w-full px-4 py-2.5 rounded-lg border border-gray-200 text-sm focus:outline-none focus:border-[#009698] resize-none"
                   />
                 </div>

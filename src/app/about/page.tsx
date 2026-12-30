@@ -8,9 +8,11 @@ import { KinfieldFooter } from "@/components/navigation/kinfield-footer"
 import { KinfieldButton } from "@/components/base/buttons/kinfield-button"
 import { ScrollReveal } from "@/components/marketing/scroll-reveal"
 import { MaterialIcon } from "@/components/base/icon/material-icon"
+import { usePublicSettings } from "@/hooks/use-public-settings"
 
 export default function AboutPage() {
   const router = useRouter()
+  const { cohortName, courseStartDate } = usePublicSettings()
 
   return (
     <div className="font-sans antialiased text-[#0B213F] bg-white min-h-screen flex flex-col">
@@ -112,7 +114,7 @@ export default function AboutPage() {
                 {
                   id: "05",
                   title: "Portfolio-Driven Graduation",
-                  desc: "You leave with a verified 5-piece portfolio proving your capabilities to international recruiters.",
+                  desc: "You leave with a verified clinical portfolio proving your capabilities to international recruiters across freelancer platforms.",
                 },
                 {
                   id: "06",
@@ -216,7 +218,7 @@ export default function AboutPage() {
             <div className="max-w-2xl mx-auto space-y-5">
               <h2 className="text-3xl sm:text-4xl lg:text-5xl font-medium">Ready to learn with instructor Purity?</h2>
               <p className="text-gray-300 text-base">
-                Cohort 1 starts August 15, 2026. Live interactive Zoom sessions held every Saturday and Sunday.
+                {cohortName} starting in {courseStartDate}. Live interactive Zoom sessions held every Saturday and Sunday.
               </p>
               <div className="pt-2">
                 <KinfieldButton

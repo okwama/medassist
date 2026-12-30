@@ -21,7 +21,7 @@ interface OfficialFeeReceiptProps {
 export function OfficialFeeReceipt({
   record,
   courseDuration = "6 Weeks · Sat & Sun",
-  cohortLabel = "Cohort 1 (2026)",
+  cohortLabel = "Cohort 2 (April 2027)",
   className = "",
 }: OfficialFeeReceiptProps) {
   const officialReceiptNo = formatOfficialReceiptNo(record)
@@ -55,7 +55,7 @@ export function OfficialFeeReceipt({
                 MedAssist Healthcare Virtual Assistant Academy
               </p>
               <p>Nairobi, Kenya · Global Remote Clinical Training</p>
-              <p>Web: medassistva.co.ke · Email: medassistacademy@gmail.com</p>
+              <p>Web: medassistva.co.ke · Email: info@medassistva.co.ke</p>
               <p>Admissions &amp; Accounts Tel: +254 143 869 393</p>
             </div>
           </div>

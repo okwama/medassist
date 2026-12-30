@@ -14,6 +14,7 @@ function ReceiptContent({ refCode }: { refCode: string }) {
 
   const [record, setRecord] = useState<ReceiptData | null>(null)
   const [courseDuration, setCourseDuration] = useState("6 Weeks · Sat & Sun")
+  const [cohortLabel, setCohortLabel] = useState("Cohort 2 (April 2027)")
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState("")
 
@@ -28,6 +29,9 @@ function ReceiptContent({ refCode }: { refCode: string }) {
         if (settingsRes.ok) {
           const s = await settingsRes.json()
           if (s.courseDuration) setCourseDuration(s.courseDuration)
+          if (s.cohortName || s.courseStartDate) {
+            setCohortLabel(`${s.cohortName || "Cohort 2"} (${s.courseStartDate || "April 2027"})`)
+          }
         }
 
         const verifyData = await verifyRes.json()
@@ -136,7 +140,7 @@ function ReceiptContent({ refCode }: { refCode: string }) {
       </div>
 
       {/* A4 Official Fee Receipt */}
-      <OfficialFeeReceipt record={record} courseDuration={courseDuration} />
+      <OfficialFeeReceipt record={record} courseDuration={courseDuration} cohortLabel={cohortLabel} />
     </div>
   )
 }
