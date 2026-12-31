@@ -4,11 +4,14 @@ import { useState } from "react"
 import Link from "next/link"
 import { KinfieldNavbar } from "@/components/navigation/kinfield-navbar"
 import { KinfieldFooter } from "@/components/navigation/kinfield-footer"
+import { KinfieldButton } from "@/components/base/buttons/kinfield-button"
 import { MaterialIcon } from "@/components/base/icon/material-icon"
+import { usePublicSettings } from "@/hooks/use-public-settings"
 
 export default function StudentFeedbackPage() {
+  const { cohortName, courseStartDate } = usePublicSettings()
   const [name, setName] = useState("")
-  const [cohort, setCohort] = useState("Cohort 2")
+  const [cohort, setCohort] = useState("Cohort 1")
   const [role, setRole] = useState("")
   const [rating, setRating] = useState(5)
   const [review, setReview] = useState("")
@@ -28,7 +31,7 @@ export default function StudentFeedbackPage() {
         body: JSON.stringify({
           name,
           cohort,
-          role: role || "MedAssist Student",
+          role: role || "MedAssist Graduate",
           rating,
           review,
         }),
@@ -47,92 +50,97 @@ export default function StudentFeedbackPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F8F9FA] flex flex-col font-sans text-[#0B213F]">
+    <div className="min-h-screen bg-[#f8fbfc] flex flex-col font-sans text-[#0B213F]">
       <KinfieldNavbar />
 
-      {/* Main Container */}
-      <main className="max-w-xl w-full mx-auto p-6 py-14 flex-grow">
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 sm:p-10">
+      <main className="max-w-2xl w-full mx-auto px-6 py-16 md:py-24 flex-grow">
+        <div className="bg-white border border-[#ebf2f5] p-8 sm:p-10">
           {!submitted ? (
             <>
-              <div className="text-center mb-8">
-                <span className="text-xs font-semibold uppercase tracking-wider text-[#009698] bg-[#e6f6f6] px-3.5 py-1.5 rounded-full">
-                  Student Voice
-                </span>
-                <h1 className="text-2xl md:text-3xl font-bold text-[#0B213F] mt-4">
+              <div className="mb-8 pb-6 border-b border-[#ebf2f5]">
+                <div className="flex items-center gap-2 text-sm font-normal text-[#0B213F] mb-3">
+                  <span className="w-1 h-1 bg-[#009698]" aria-hidden="true" />
+                  <span>Student Voice</span>
+                </div>
+                <h1 className="text-3xl sm:text-4xl font-semibold text-[#0B213F]">
                   Share Your Experience
                 </h1>
-                <p className="text-sm text-gray-600 mt-2">
-                  Your feedback helps prospective students understand what it is really like learning with Purity and MedAssist Academy.
+                <p className="text-base text-gray-600 mt-2 leading-relaxed">
+                  Your review helps future students understand what it is like training with instructor Purity and MedAssist Academy.
                 </p>
               </div>
 
               {error && (
-                <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-xl text-red-700 text-sm">
+                <div role="alert" className="mb-6 p-4 bg-red-50 border border-red-200 rounded text-red-700 text-sm">
                   {error}
                 </div>
               )}
 
               <form onSubmit={handleSubmit} className="space-y-5">
                 <div>
-                  <label htmlFor="name" className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1">
-                    Your Full Name *
+                  <label htmlFor="feedback-name" className="block text-sm font-medium text-[#0B213F] mb-1.5">
+                    Your Full Name <span aria-hidden="true" className="text-[#009698]">*</span>
                   </label>
                   <input
-                    id="name"
+                    id="feedback-name"
+                    name="name"
                     type="text"
                     required
+                    autoComplete="name"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="e.g. Sarah Wambui"
-                    className="w-full px-4 py-2.5 rounded-lg border border-gray-200 text-sm focus:outline-none focus:border-[#009698]"
+                    className="w-full min-h-[48px] px-4 py-3 rounded border border-[#94a3b8] text-base text-[#0B213F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#009698]"
                   />
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                   <div>
-                    <label htmlFor="cohort" className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1">
-                      Cohort *
+                    <label htmlFor="feedback-cohort" className="block text-sm font-medium text-[#0B213F] mb-1.5">
+                      Cohort <span aria-hidden="true" className="text-[#009698]">*</span>
                     </label>
                     <select
-                      id="cohort"
+                      id="feedback-cohort"
+                      name="cohort"
                       value={cohort}
                       onChange={(e) => setCohort(e.target.value)}
-                      className="w-full px-4 py-2.5 rounded-lg border border-gray-200 text-sm focus:outline-none focus:border-[#009698] bg-white"
+                      className="w-full min-h-[48px] px-4 py-3 rounded border border-[#94a3b8] text-base text-[#0B213F] bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#009698]"
                     >
                       <option value="Cohort 1">Cohort 1 (2026)</option>
-                      <option value="Cohort 2">Cohort 2 (April 2027)</option>
+                      <option value={cohortName}>
+                        {cohortName} ({courseStartDate})
+                      </option>
                       <option value="Private Mentorship">Private Mentorship</option>
                     </select>
                   </div>
 
                   <div>
-                    <label htmlFor="role" className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1">
+                    <label htmlFor="feedback-role" className="block text-sm font-medium text-[#0B213F] mb-1.5">
                       Current Title or Background
                     </label>
                     <input
-                      id="role"
+                      id="feedback-role"
+                      name="role"
                       type="text"
                       value={role}
                       onChange={(e) => setRole(e.target.value)}
                       placeholder="e.g. Registered Nurse / US Medical VA"
-                      className="w-full px-4 py-2.5 rounded-lg border border-gray-200 text-sm focus:outline-none focus:border-[#009698]"
+                      className="w-full min-h-[48px] px-4 py-3 rounded border border-[#94a3b8] text-base text-[#0B213F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#009698]"
                     />
                   </div>
                 </div>
 
-                {/* Star Rating */}
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
-                    Overall Programme Rating *
-                  </label>
+                  <span className="block text-sm font-medium text-[#0B213F] mb-2">
+                    Overall Programme Rating <span aria-hidden="true" className="text-[#009698]">*</span>
+                  </span>
                   <div className="flex items-center gap-2">
                     {[1, 2, 3, 4, 5].map((star) => (
                       <button
                         key={star}
                         type="button"
                         onClick={() => setRating(star)}
-                        className={`text-2xl transition-transform hover:scale-110 focus:outline-none ${
+                        className={`text-2xl transition-transform hover:scale-110 cursor-pointer ${
                           star <= rating ? "text-[#D4AF37]" : "text-gray-300"
                         }`}
                         aria-label={`Rate ${star} stars`}
@@ -140,51 +148,54 @@ export default function StudentFeedbackPage() {
                         ★
                       </button>
                     ))}
-                    <span className="text-xs font-semibold text-gray-500 ml-2">
-                      {rating} out of 5 stars
-                    </span>
+                    <span className="text-sm text-gray-500 ml-2">{rating} out of 5 stars</span>
                   </div>
                 </div>
 
-                {/* Review Text */}
                 <div>
-                  <label htmlFor="review" className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1">
-                    Your Review & Experience *
+                  <label htmlFor="feedback-review" className="block text-sm font-medium text-[#0B213F] mb-1.5">
+                    Your Review &amp; Experience <span aria-hidden="true" className="text-[#009698]">*</span>
                   </label>
                   <textarea
-                    id="review"
+                    id="feedback-review"
+                    name="review"
                     required
+                    minLength={20}
                     rows={4}
                     value={review}
                     onChange={(e) => setReview(e.target.value)}
                     placeholder="Tell us about the live sessions, the hands-on software practice (EMR platforms, CoverMyMeds), Purity's mentorship, and how the course prepared you for global remote work..."
-                    className="w-full px-4 py-2.5 rounded-lg border border-gray-200 text-sm focus:outline-none focus:border-[#009698] resize-none"
+                    className="w-full px-4 py-3 rounded border border-[#94a3b8] text-base text-[#0B213F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#009698]"
                   />
                 </div>
 
-                <button
+                <KinfieldButton
                   type="submit"
                   disabled={isSubmitting}
-                  className="btn w-full py-3 text-sm font-semibold text-white shadow-sm"
-                >
-                  {isSubmitting ? "Submitting Your Review..." : "Submit Student Review"}
-                </button>
+                  label={isSubmitting ? "Submitting Review..." : "Submit Student Review"}
+                  variant="primary"
+                  size="lg"
+                  className="w-full min-h-[48px]"
+                />
               </form>
             </>
           ) : (
-            <div className="text-center py-6">
-              <div className="w-16 h-16 bg-[#e6f6f6] rounded-full flex items-center justify-center mx-auto mb-4">
+            <div className="text-center py-6 space-y-4">
+              <div className="w-14 h-14 bg-[#f8fbfc] border border-[#ebf2f5] rounded-full flex items-center justify-center mx-auto">
                 <MaterialIcon name="check" className="text-3xl text-[#009698]" />
               </div>
-              <h2 className="text-2xl font-bold text-[#0B213F] mb-2">
-                Thank You for Your Review!
-              </h2>
-              <p className="text-sm text-gray-600 mb-6 max-w-md mx-auto">
-                Your feedback has been received and will be reviewed to appear in the student testimonials section. Thank you for contributing to our alumni community!
+              <h2 className="text-2xl font-medium text-[#0B213F]">Thank You for Your Review</h2>
+              <p className="text-base text-gray-600 max-w-md mx-auto leading-relaxed">
+                Your feedback has been submitted for approval and will appear in our Homepage student testimonials once reviewed.
               </p>
-              <Link href="/" className="btn px-6 py-2.5 text-sm font-semibold text-white">
-                Back to MedAssist Academy
-              </Link>
+              <div className="pt-2">
+                <Link
+                  href="/"
+                  className="inline-flex items-center justify-center px-6 py-3 rounded bg-[#009698] hover:bg-[#0B213F] text-white text-base font-medium transition-colors"
+                >
+                  Back to MedAssist Academy
+                </Link>
+              </div>
             </div>
           )}
         </div>
