@@ -1,11 +1,8 @@
 "use client"
 
 import { useEffect, useState, useCallback } from 'react'
-import { useRouter, usePathname } from 'next/navigation'
+import { useRouter } from 'next/navigation'
 import {
-  Users01,
-  LogOut01,
-  BarChartSquare02,
   Shield01,
   Plus,
   Trash01,
@@ -13,12 +10,11 @@ import {
   X,
   AlertCircle,
   CheckCircle,
-  RefreshCw01,
 } from '@untitledui/icons'
 import { Button } from '@/components/base/buttons/button'
 import { Input } from '@/components/base/input/input'
 import { Badge } from '@/components/base/badges/badges'
-import { NavItemBase } from '@/components/application/app-navigation/base-components/nav-item'
+import { AdminShell } from '@/components/admin/admin-shell'
 
 interface AdminUser {
   id: number
@@ -37,46 +33,9 @@ const roleBadge: Record<Role, { color: any; label: string }> = {
   viewer:     { color: 'gray',    label: 'Viewer' },
 }
 
-/* ─── Sidebar ────────────────────────────────────────────────────── */
-function AdminSidebar({ pathname, onLogout }: { pathname: string; onLogout: () => void }) {
-  const navItems = [
-    { label: 'Student Enrollments', href: '/admin/dashboard', icon: Users01 },
-    { label: 'Transaction History', href: '/admin/transactions', icon: RefreshCw01 },
-    { label: 'Analytics & Reports',  href: '/admin/analytics',  icon: BarChartSquare02 },
-    { label: 'Admin Users',          href: '/admin/users',      icon: Shield01 },
-  ]
-  return (
-    <aside className="hidden md:flex w-64 bg-bg-primary border-r border-border-secondary flex-col justify-between py-5 px-4 flex-shrink-0">
-      <div className="space-y-6">
-        <div className="flex items-center gap-2.5 px-2">
-          <div className="size-8 rounded-lg bg-utility-brand-50 flex items-center justify-center">
-            <span className="text-[#00A3A3] font-black text-sm">M</span>
-          </div>
-          <div>
-            <p className="text-sm font-bold text-text-primary leading-none">MedAssist</p>
-            <p className="text-[10px] text-text-tertiary">Academy Admin</p>
-          </div>
-        </div>
-        <nav className="space-y-0.5">
-          <p className="text-[10px] font-bold text-text-tertiary uppercase tracking-widest px-2 pb-1">Menu</p>
-          {navItems.map((item) => (
-            <NavItemBase key={item.href} href={item.href} type="link" icon={item.icon} current={pathname === item.href}>
-              {item.label}
-            </NavItemBase>
-          ))}
-        </nav>
-      </div>
-      <NavItemBase type="link" href="#" icon={LogOut01} onClick={(e) => { e.preventDefault(); onLogout() }}>
-        Sign out
-      </NavItemBase>
-    </aside>
-  )
-}
-
 /* ─── Main ───────────────────────────────────────────────────────── */
 export default function AdminUsersPage() {
-  const router   = useRouter()
-  const pathname = usePathname()
+  const router = useRouter()
 
   const [users, setUsers]           = useState<AdminUser[]>([])
   const [isLoading, setIsLoading]   = useState(true)
@@ -91,12 +50,6 @@ export default function AdminUsersPage() {
   const [newPassword, setNewPassword] = useState('')
   const [newRole, setNewRole]         = useState<Role>('viewer')
   const [submitting, setSubmitting]   = useState(false)
-
-  const handleLogout = async () => {
-    await fetch('/api/admin/logout', { method: 'POST' })
-    router.push('/admin')
-    router.refresh()
-  }
 
   const fetchUsers = useCallback(async () => {
     setIsLoading(true)
@@ -178,24 +131,26 @@ export default function AdminUsersPage() {
   }
 
   return (
-    <div className="min-h-screen bg-bg-secondary text-text-primary flex font-sans">
-      <AdminSidebar pathname={pathname} onLogout={handleLogout} />
+    <AdminShell
+      title="Admin Users"
+      subtitle="Manage team accounts and role-based access to the admin console"
+      maxWidthClass="max-w-4xl"
+      headerActions={
+        <Button color="primary" size="sm" iconLeading={Plus} onClick={() => setShowModal(true)}>
+          Add Admin User
+        </Button>
+      }
+    >
+      {/* Info note about DB-backed auth & viewer guard */}
+      <div className="bg-bg-primary border border-border-secondary rounded-xl px-4 py-3 text-xs text-text-secondary flex items-start gap-2.5">
+        <Shield01 className="size-4 text-[#009698] shrink-0 mt-0.5" />
+        <p>
+          Accounts added here can sign in at <code className="font-mono text-text-primary">/admin</code> with
+          salted, hashed passwords. <strong>Viewer</strong> accounts are enforced read-only across all admin APIs.
+        </p>
+      </div>
 
-      <div className="flex-1 flex flex-col min-w-0">
-        {/* Header */}
-        <header className="bg-bg-primary border-b border-border-secondary px-6 py-4 flex items-center justify-between">
-          <div>
-            <h1 className="text-sm font-bold text-text-primary">Admin Users</h1>
-            <p className="text-xs text-text-tertiary">Manage who has access to this admin console</p>
-          </div>
-          <Button color="primary" size="sm" iconLeading={Plus} onClick={() => setShowModal(true)}>
-            Add Admin User
-          </Button>
-        </header>
-
-        <main className="flex-1 p-5 md:p-6 max-w-4xl mx-auto w-full space-y-4">
-
-          {/* Alerts */}
+      {/* Alerts */}
           {error && (
             <div className="bg-bg-error-primary border border-utility-red-200 text-utility-red-700 px-4 py-3 rounded-lg text-sm font-medium flex items-center gap-2">
               <AlertCircle className="size-4 shrink-0" />
@@ -327,8 +282,6 @@ export default function AdminUsersPage() {
               </table>
             </div>
           </div>
-        </main>
-      </div>
 
       {/* ── Add User Modal ────────────────────────────────────────── */}
       {showModal && (
@@ -355,7 +308,7 @@ export default function AdminUsersPage() {
               />
               <Input
                 label="Password"
-                placeholder="Set a strong password"
+                placeholder="At least 6 characters"
                 type="password"
                 size="md"
                 value={newPassword}
@@ -389,7 +342,7 @@ export default function AdminUsersPage() {
                 color="primary"
                 size="md"
                 isLoading={submitting}
-                disabled={!newUsername.trim() || !newPassword.trim() || submitting}
+                disabled={!newUsername.trim() || newPassword.trim().length < 6 || submitting}
                 onClick={handleCreate}
               >
                 Create User
@@ -430,6 +383,6 @@ export default function AdminUsersPage() {
           </div>
         </div>
       )}
-    </div>
+    </AdminShell>
   )
 }

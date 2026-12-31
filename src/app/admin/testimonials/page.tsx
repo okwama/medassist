@@ -1,15 +1,9 @@
 "use client"
 
 import { useEffect, useState, useCallback, useRef, useId } from "react"
-import { useRouter, usePathname } from "next/navigation"
+import { useRouter } from "next/navigation"
 import {
-  Users01,
   RefreshCw01,
-  LogOut01,
-  BarChartSquare02,
-  Shield01,
-  Settings01,
-  CheckCircle,
   Trash01,
   Plus,
   Edit01,
@@ -18,7 +12,7 @@ import {
 } from "@untitledui/icons"
 import { Button } from "@/components/base/buttons/button"
 import { Badge } from "@/components/base/badges/badges"
-import { NavItemBase } from "@/components/application/app-navigation/base-components/nav-item"
+import { AdminShell } from "@/components/admin/admin-shell"
 import { Testimonial } from "@/types"
 
 const DEFAULT_AVATAR = encodeURI("/—Pngtree—user avatar placeholder.png")
@@ -46,12 +40,12 @@ const EMPTY_EDITOR: EditorState = {
 
 export default function AdminTestimonialsPage() {
   const router = useRouter()
-  const pathname = usePathname()
   const dialogRef = useRef<HTMLDialogElement>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const dialogTitleId = useId()
 
   const [testimonials, setTestimonials] = useState<Testimonial[]>([])
+  const [filter, setFilter] = useState<"all" | "pending" | "approved">("all")
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState("")
 
@@ -279,131 +273,111 @@ export default function AdminTestimonialsPage() {
     }
   }
 
-  const handleLogout = async () => {
-    try {
-      await fetch("/api/admin/logout", { method: "POST" })
-      router.push("/admin")
-      router.refresh()
-    } catch (err) {
-      console.error("Logout failed:", err)
-    }
-  }
-
-  const navItems = [
-    { label: "Student Enrollments", href: "/admin/dashboard", icon: Users01 },
-    { label: "Student Reviews", href: "/admin/testimonials", icon: CheckCircle },
-    { label: "Transaction History", href: "/admin/transactions", icon: RefreshCw01 },
-    { label: "Analytics & Reports", href: "/admin/analytics", icon: BarChartSquare02 },
-    { label: "Admin Users", href: "/admin/users", icon: Shield01 },
-    { label: "Site Settings", href: "/admin/settings", icon: Settings01 },
-  ]
-
   const approvedCount = testimonials.filter((t) => t.is_approved).length
+  const pendingCount = testimonials.length - approvedCount
+
+  const filteredTestimonials = testimonials.filter((t) => {
+    if (filter === "approved") return t.is_approved
+    if (filter === "pending") return !t.is_approved
+    return true
+  })
 
   return (
-    <div className="min-h-screen bg-bg-secondary text-text-primary flex font-sans">
-      {/* Sidebar */}
-      <aside className="hidden md:flex w-64 bg-bg-primary border-r border-border-secondary flex-col justify-between py-5 px-4 flex-shrink-0">
-        <div className="space-y-6">
-          <div className="flex items-center gap-2.5 px-2">
-            <div className="size-8 rounded-lg bg-utility-brand-50 flex items-center justify-center">
-              <span className="text-[#00A3A3] font-black text-sm">M</span>
-            </div>
-            <div>
-              <p className="text-sm font-bold text-text-primary leading-none">MedAssist</p>
-              <p className="text-[10px] text-text-tertiary">Academy Admin</p>
-            </div>
-          </div>
-
-          <nav className="space-y-0.5">
-            <p className="text-[10px] font-bold text-text-tertiary uppercase tracking-widest px-2 pb-1">
-              Menu
-            </p>
-            {navItems.map((item) => (
-              <NavItemBase
-                key={item.href}
-                href={item.href}
-                type="link"
-                icon={item.icon}
-                current={pathname === item.href}
-              >
-                {item.label}
-              </NavItemBase>
-            ))}
-          </nav>
+    <AdminShell
+      title="Student Reviews Moderation"
+      subtitle={`${approvedCount} published on Homepage · ${pendingCount} pending review`}
+      headerActions={
+        <>
+          <Button color="primary" size="sm" iconLeading={Plus} onClick={openCreateModal}>
+            Add Testimonial
+          </Button>
+          <Button
+            color="secondary"
+            size="sm"
+            iconLeading={RefreshCw01}
+            disabled={isLoading}
+            onClick={fetchTestimonials}
+          >
+            Refresh
+          </Button>
+          <a
+            href="/feedback"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-xs bg-[#e6f6f6] text-[#008282] px-3 py-2 rounded-lg font-semibold hover:bg-[#d0f0f0] transition-colors"
+          >
+            Public Form ↗
+          </a>
+        </>
+      }
+    >
+      {error && (
+        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm">
+          {error}
         </div>
+      )}
 
-        <NavItemBase
-          type="link"
-          href="#"
-          icon={LogOut01}
-          onClick={(e) => {
-            e.preventDefault()
-            handleLogout()
-          }}
-        >
-          Sign out
-        </NavItemBase>
-      </aside>
+      {/* Filter Tabs */}
+      {!isLoading && testimonials.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
+          {(
+            [
+              { key: "all", label: `All (${testimonials.length})` },
+              { key: "pending", label: `Pending (${pendingCount})` },
+              { key: "approved", label: `Live on Site (${approvedCount})` },
+            ] as const
+          ).map((tab) => {
+            const active = filter === tab.key
+            return (
+              <button
+                key={tab.key}
+                type="button"
+                onClick={() => setFilter(tab.key)}
+                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer border ${
+                  active
+                    ? "bg-[#0B213F] text-white border-[#0B213F]"
+                    : "bg-bg-primary text-text-secondary border-border-secondary hover:bg-bg-secondary"
+                }`}
+              >
+                {tab.label}
+              </button>
+            )
+          })}
+        </div>
+      )}
 
-      {/* Main Container */}
-      <div className="flex-1 flex flex-col min-w-0">
-        <header className="bg-bg-primary border-b border-border-secondary px-6 py-4 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 className="text-base font-bold text-text-primary">Student Reviews Moderation</h1>
-            <p className="text-xs text-text-tertiary">
-              {approvedCount} published on Homepage · Approve, edit, or add student testimonials
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2.5">
-            <Button color="primary" size="sm" iconLeading={Plus} onClick={openCreateModal}>
-              Add Testimonial
-            </Button>
-            <Button
-              color="secondary"
-              size="sm"
-              iconLeading={RefreshCw01}
-              disabled={isLoading}
-              onClick={fetchTestimonials}
-            >
-              Refresh
-            </Button>
-            <a
-              href="/feedback"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-xs bg-[#e6f6f6] text-[#008282] px-3 py-2 rounded-lg font-semibold hover:bg-[#d0f0f0] transition-colors"
-            >
-              Public Form ↗
-            </a>
-          </div>
-        </header>
-
-        <main className="flex-1 p-6 max-w-6xl mx-auto w-full space-y-6">
-          {error && (
-            <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm">
-              {error}
-            </div>
-          )}
-
-          {isLoading ? (
-            <div className="text-center py-20 text-gray-500">Loading reviews...</div>
-          ) : testimonials.length === 0 ? (
-            <div className="text-center py-20 bg-white rounded-2xl border border-gray-200 p-8 space-y-3">
-              <p className="text-sm font-semibold text-gray-800">No student reviews submitted yet</p>
-              <p className="text-xs text-gray-500">
+      {isLoading ? (
+        <div className="text-center py-20 text-gray-500">Loading reviews...</div>
+      ) : filteredTestimonials.length === 0 ? (
+        <div className="text-center py-20 bg-white rounded-2xl border border-gray-200 p-8 space-y-3">
+          <p className="text-sm font-semibold text-gray-800">
+            {testimonials.length === 0
+              ? "No student reviews submitted yet"
+              : filter === "pending"
+                ? "No pending reviews awaiting moderation"
+                : "No published reviews yet"}
+          </p>
+          <p className="text-xs text-gray-500">
+            {testimonials.length === 0 ? (
+              <>
                 Reviews submitted through <code className="bg-gray-100 px-1 py-0.5 rounded">/feedback</code>{" "}
                 or added manually will appear here.
-              </p>
-              <div className="pt-2">
-                <Button color="primary" size="sm" iconLeading={Plus} onClick={openCreateModal}>
-                  Add First Testimonial
-                </Button>
-              </div>
+              </>
+            ) : (
+              "Switch tabs above or add a new testimonial."
+            )}
+          </p>
+          {testimonials.length === 0 && (
+            <div className="pt-2">
+              <Button color="primary" size="sm" iconLeading={Plus} onClick={openCreateModal}>
+                Add First Testimonial
+              </Button>
             </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              {testimonials.map((t) => {
+          )}
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          {filteredTestimonials.map((t) => {
                 const avatarSrc = t.avatar_url?.trim() || DEFAULT_AVATAR
                 const isDefaultAvatar = avatarSrc === DEFAULT_AVATAR
 
@@ -483,10 +457,8 @@ export default function AdminTestimonialsPage() {
                   </div>
                 )
               })}
-            </div>
-          )}
-        </main>
-      </div>
+        </div>
+      )}
 
       {/* Native <dialog> Add / Edit Testimonial Modal */}
       <dialog
@@ -664,6 +636,6 @@ export default function AdminTestimonialsPage() {
           </>
         )}
       </dialog>
-    </div>
+    </AdminShell>
   )
 }

@@ -1,21 +1,15 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { usePathname, useRouter } from "next/navigation"
+import { useRouter } from "next/navigation"
 import {
-  BarChartSquare02,
   CheckCircle,
-  LogOut01,
-  RefreshCw01,
-  Settings01,
-  Shield01,
-  Users01,
   AlertCircle,
   Upload01,
   Trash01,
 } from "@untitledui/icons"
 import { Button } from "@/components/base/buttons/button"
-import { NavItemBase } from "@/components/application/app-navigation/base-components/nav-item"
+import { AdminShell } from "@/components/admin/admin-shell"
 import {
   DEFAULT_HERO_IMAGE,
   invalidatePublicSettingsCache,
@@ -23,7 +17,6 @@ import {
 
 export default function AdminSettingsPage() {
   const router = useRouter()
-  const pathname = usePathname()
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const [cohortName, setCohortName] = useState("Cohort 2")
@@ -74,16 +67,6 @@ export default function AdminSettingsPage() {
 
     loadSettings()
   }, [router])
-
-  const handleLogout = async () => {
-    try {
-      await fetch("/api/admin/logout", { method: "POST" })
-      router.push("/admin")
-      router.refresh()
-    } catch (err) {
-      console.error("Logout failed:", err)
-    }
-  }
 
   const persistHeroImageUrl = async (nextUrl: string) => {
     const saveRes = await fetch("/api/admin/settings", {
@@ -216,84 +199,17 @@ export default function AdminSettingsPage() {
     }
   }
 
-  const navItems = [
-    { label: "Student Enrollments", href: "/admin/dashboard", icon: Users01 },
-    { label: "Student Reviews", href: "/admin/testimonials", icon: CheckCircle },
-    { label: "Transaction History", href: "/admin/transactions", icon: RefreshCw01 },
-    { label: "Analytics & Reports", href: "/admin/analytics", icon: BarChartSquare02 },
-    { label: "Admin Users", href: "/admin/users", icon: Shield01 },
-    { label: "Site Settings", href: "/admin/settings", icon: Settings01 },
-  ]
-
   const formattedPreviewPrice = Number(coursePrice || 0).toLocaleString()
   const hasCustomHero = Boolean(heroImageUrl.trim())
   const previewHeroSrc = hasCustomHero ? heroImageUrl.trim() : DEFAULT_HERO_IMAGE
 
   return (
-    <div className="min-h-screen bg-bg-secondary text-text-primary flex font-sans">
-      {/* Sidebar */}
-      <aside className="hidden md:flex w-64 bg-bg-primary border-r border-border-secondary flex-col justify-between py-5 px-4 flex-shrink-0">
-        <div className="space-y-6">
-          <div className="flex items-center gap-2.5 px-2">
-            <div className="size-8 rounded-lg bg-utility-brand-50 flex items-center justify-center">
-              <span className="text-[#00A3A3] font-black text-sm">M</span>
-            </div>
-            <div>
-              <p className="text-sm font-bold text-text-primary leading-none">MedAssist</p>
-              <p className="text-[10px] text-text-tertiary">Academy Admin</p>
-            </div>
-          </div>
-
-          <nav className="space-y-0.5">
-            <p className="text-[10px] font-bold text-text-tertiary uppercase tracking-widest px-2 pb-1">Menu</p>
-            {navItems.map((item) => (
-              <NavItemBase
-                key={item.href}
-                href={item.href}
-                type="link"
-                icon={item.icon}
-                current={pathname === item.href}
-              >
-                {item.label}
-              </NavItemBase>
-            ))}
-          </nav>
-        </div>
-
-        <NavItemBase
-          type="link"
-          href="#"
-          icon={LogOut01}
-          onClick={(e) => {
-            e.preventDefault()
-            handleLogout()
-          }}
-        >
-          Sign out
-        </NavItemBase>
-      </aside>
-
-      {/* Main Content */}
-      <div className="flex-1 flex flex-col min-w-0">
-        <header className="bg-bg-primary border-b border-border-secondary px-6 py-4 flex items-center justify-between">
-          <div>
-            <h1 className="text-sm font-bold text-text-primary">Course &amp; Site Settings</h1>
-            <p className="text-xs text-text-tertiary">
-              Manage cohort details, tuition, WhatsApp onboarding, and the Homepage Hero image
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            <Button color="secondary" size="sm" onClick={() => router.push("/admin/dashboard")}>
-              Back to Enrollments
-            </Button>
-            <Button color="tertiary" size="sm" iconLeading={LogOut01} onClick={handleLogout}>
-              Logout
-            </Button>
-          </div>
-        </header>
-
-        <main className="flex-1 p-5 md:p-8 max-w-4xl mx-auto w-full space-y-6">
-          {/* Live Ribbon Preview */}
+    <AdminShell
+      title="Course & Site Settings"
+      subtitle="Manage cohort details, tuition, WhatsApp onboarding, and the Homepage Hero image"
+      maxWidthClass="max-w-4xl"
+    >
+      {/* Live Ribbon Preview */}
           <div className="rounded-xl border border-border-secondary bg-[#0B213F] text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
             <div className="flex items-center gap-2">
               <span className="size-1.5 bg-[#009698]" aria-hidden="true" />
@@ -567,8 +483,6 @@ export default function AdminSettingsPage() {
               </form>
             )}
           </div>
-        </main>
-      </div>
-    </div>
+    </AdminShell>
   )
 }

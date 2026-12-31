@@ -621,8 +621,44 @@ export async function getAllAdminUsers() {
   }
 }
 
+export async function getAdminUserByUsername(username: string): Promise<{
+  id: number
+  username: string
+  password: string
+  role: string
+} | null> {
+  const client = getSqlClient()
+  if (!client) {
+    const found = memoryStore.adminUsers.find((u) => u.username === username)
+    return found ? { id: found.id, username: found.username, password: found.password || '', role: found.role } : null
+  }
+  try {
+    const rows = await client`
+      SELECT id, username, password, role
+      FROM admin_users
+      WHERE username = ${username}
+      LIMIT 1
+    `
+    return (rows[0] as { id: number; username: string; password: string; role: string }) ?? null
+  } catch {
+    return null
+  }
+}
+
+export async function touchAdminUserLastLogin(id: number) {
+  const mem = memoryStore.adminUsers.find((u) => u.id === id)
+  if (mem) mem.last_login = new Date().toISOString()
+  const client = getSqlClient()
+  if (!client) return
+  try {
+    await client`UPDATE admin_users SET last_login = NOW() WHERE id = ${id}`
+  } catch (err: any) {
+    console.warn('[db touchAdminUserLastLogin]:', err.message)
+  }
+}
+
 export async function createAdminUser(username: string, password: string, role: string) {
-  memoryStore.adminUsers.push({ id: memoryStore.adminUsers.length + 1, username, role, created_at: new Date().toISOString(), last_login: null })
+  memoryStore.adminUsers.push({ id: memoryStore.adminUsers.length + 1, username, password, role, created_at: new Date().toISOString(), last_login: null })
   const client = getSqlClient()
   if (!client) return
   try {
