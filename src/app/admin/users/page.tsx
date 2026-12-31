@@ -134,7 +134,6 @@ export default function AdminUsersPage() {
     <AdminShell
       title="Admin Users"
       subtitle="Manage team accounts and role-based access to the admin console"
-      maxWidthClass="max-w-4xl"
       headerActions={
         <Button color="primary" size="sm" iconLeading={Plus} onClick={() => setShowModal(true)}>
           Add Admin User

@@ -207,7 +207,6 @@ export default function AdminSettingsPage() {
     <AdminShell
       title="Course & Site Settings"
       subtitle="Manage cohort details, tuition, WhatsApp onboarding, and the Homepage Hero image"
-      maxWidthClass="max-w-4xl"
     >
       {/* Live Ribbon Preview */}
           <div className="rounded-xl border border-border-secondary bg-[#0B213F] text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">

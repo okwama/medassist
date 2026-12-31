@@ -56,7 +56,7 @@ export function AdminShell({
   subtitle,
   headerActions,
   children,
-  maxWidthClass = "max-w-6xl",
+  maxWidthClass = "",
 }: AdminShellProps) {
   const router = useRouter()
   const pathname = usePathname()
@@ -191,7 +191,7 @@ export function AdminShell({
           )}
         </header>
 
-        <main className={`flex-1 p-4 sm:p-6 ${maxWidthClass} mx-auto w-full space-y-5`}>
+        <main className={`flex-1 p-4 sm:p-6 w-full space-y-5 ${maxWidthClass ? `${maxWidthClass} mx-auto` : ""}`}>
           {children}
         </main>
       </div>
