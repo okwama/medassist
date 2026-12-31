@@ -10,6 +10,7 @@ import {
 } from "@untitledui/icons"
 import { Button } from "@/components/base/buttons/button"
 import { AdminShell } from "@/components/admin/admin-shell"
+import { ConfirmDialog } from "@/components/admin/confirm-dialog"
 import {
   DEFAULT_HERO_IMAGE,
   invalidatePublicSettingsCache,
@@ -31,6 +32,7 @@ export default function AdminSettingsPage() {
   const [isLoading, setIsLoading] = useState(true)
   const [isSaving, setIsSaving] = useState(false)
   const [isUploadingHero, setIsUploadingHero] = useState(false)
+  const [resetHeroConfirmOpen, setResetHeroConfirmOpen] = useState(false)
   const [message, setMessage] = useState("")
   const [error, setError] = useState("")
 
@@ -155,6 +157,7 @@ export default function AdminSettingsPage() {
     setError("")
     try {
       await persistHeroImageUrl("")
+      setResetHeroConfirmOpen(false)
       setMessage("Homepage hero reverted to the default graduate cover (/hero-graduate.jpg).")
     } catch (err: any) {
       setError(err.message || "Failed to reset hero image.")
@@ -311,7 +314,7 @@ export default function AdminSettingsPage() {
                       size="sm"
                       iconLeading={Trash01}
                       disabled={isUploadingHero || isLoading}
-                      onClick={handleResetHeroToDefault}
+                      onClick={() => setResetHeroConfirmOpen(true)}
                     >
                       Reset to Default
                     </Button>
@@ -482,6 +485,19 @@ export default function AdminSettingsPage() {
               </form>
             )}
           </div>
+
+      <ConfirmDialog
+        open={resetHeroConfirmOpen}
+        title="Reset Homepage Hero Image?"
+        description="This will remove the custom Cloudinary cover and revert the homepage hero back to the built-in default image."
+        confirmLabel="Yes, Reset"
+        cancelLabel="Cancel"
+        tone="danger"
+        icon="trash"
+        isLoading={isUploadingHero}
+        onConfirm={handleResetHeroToDefault}
+        onCancel={() => setResetHeroConfirmOpen(false)}
+      />
     </AdminShell>
   )
 }

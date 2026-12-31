@@ -15,6 +15,7 @@ import { Button } from '@/components/base/buttons/button'
 import { Input } from '@/components/base/input/input'
 import { Badge } from '@/components/base/badges/badges'
 import { AdminShell } from '@/components/admin/admin-shell'
+import { ConfirmDialog } from '@/components/admin/confirm-dialog'
 
 interface AdminUser {
   id: number
@@ -44,6 +45,7 @@ export default function AdminUsersPage() {
   const [showModal, setShowModal]   = useState(false)
   const [editUser, setEditUser]     = useState<AdminUser | null>(null)
   const [deleteConfirm, setDeleteConfirm] = useState<AdminUser | null>(null)
+  const [isDeleting, setIsDeleting] = useState(false)
 
   // New user form
   const [newUsername, setNewUsername] = useState('')
@@ -115,6 +117,7 @@ export default function AdminUsersPage() {
   }
 
   const handleDelete = async (user: AdminUser) => {
+    setIsDeleting(true)
     try {
       const res = await fetch('/api/admin/users', {
         method: 'DELETE',
@@ -127,6 +130,8 @@ export default function AdminUsersPage() {
       flash(`${user.username} has been removed.`)
     } catch (err: any) {
       setError(err.message)
+    } finally {
+      setIsDeleting(false)
     }
   }
 
@@ -351,37 +356,26 @@ export default function AdminUsersPage() {
         </div>
       )}
 
-      {/* ── Delete Confirm Modal ──────────────────────────────────── */}
-      {deleteConfirm && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-bg-primary border border-border-secondary rounded-2xl w-full max-w-[360px] p-6 space-y-5 shadow-2xl animate-in fade-in zoom-in-95 duration-200">
-            <div className="flex flex-col items-center text-center gap-3">
-              <div className="size-12 rounded-full bg-bg-error-primary flex items-center justify-center">
-                <Trash01 className="size-5 text-utility-red-600" />
-              </div>
-              <div>
-                <h3 className="font-bold text-text-primary">Remove Admin User</h3>
-                <p className="text-sm text-text-tertiary mt-1">
-                  Are you sure you want to remove <strong className="text-text-primary">{deleteConfirm.username}</strong>? This cannot be undone.
-                </p>
-              </div>
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <Button color="secondary" size="md" onClick={() => setDeleteConfirm(null)}>
-                Cancel
-              </Button>
-              <Button
-                color="secondary"
-                size="md"
-                className="!text-utility-red-700 hover:!bg-bg-error-primary"
-                onClick={() => handleDelete(deleteConfirm)}
-              >
-                Yes, Remove
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* ── Delete Confirm Dialog ──────────────────────────────────── */}
+      <ConfirmDialog
+        open={Boolean(deleteConfirm)}
+        title="Remove Admin User?"
+        description={
+          <>
+            Are you sure you want to remove{" "}
+            <strong className="text-text-primary">{deleteConfirm?.username}</strong>? They will immediately lose access to the admin console.
+          </>
+        }
+        confirmLabel="Yes, Remove"
+        cancelLabel="Cancel"
+        tone="danger"
+        icon="trash"
+        isLoading={isDeleting}
+        onConfirm={() => {
+          if (deleteConfirm) return handleDelete(deleteConfirm)
+        }}
+        onCancel={() => setDeleteConfirm(null)}
+      />
     </AdminShell>
   )
 }

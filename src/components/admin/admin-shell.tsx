@@ -17,6 +17,7 @@ import {
   LinkExternal01,
 } from "@untitledui/icons"
 import { NavItemBase } from "@/components/application/app-navigation/base-components/nav-item"
+import { ConfirmDialog } from "@/components/admin/confirm-dialog"
 
 interface AdminShellProps {
   title: string
@@ -61,13 +62,18 @@ export function AdminShell({
   const router = useRouter()
   const pathname = usePathname()
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
+  const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false)
+  const [isLoggingOut, setIsLoggingOut] = useState(false)
 
   const handleLogout = async () => {
+    setIsLoggingOut(true)
     try {
       await fetch("/api/admin/logout", { method: "POST" })
     } catch (err) {
       console.error("Logout failed:", err)
     } finally {
+      setIsLoggingOut(false)
+      setLogoutConfirmOpen(false)
       router.push("/admin")
       router.refresh()
     }
@@ -136,7 +142,8 @@ export function AdminShell({
           icon={LogOut01}
           onClick={(e) => {
             e.preventDefault()
-            handleLogout()
+            setMobileNavOpen(false)
+            setLogoutConfirmOpen(true)
           }}
         >
           Sign out
@@ -195,6 +202,19 @@ export function AdminShell({
           {children}
         </main>
       </div>
+
+      <ConfirmDialog
+        open={logoutConfirmOpen}
+        title="Sign out of Admin Console?"
+        description="You will need to sign in again to manage enrollments, transactions, reviews, and site settings."
+        confirmLabel="Yes, Sign Out"
+        cancelLabel="Stay Signed In"
+        tone="default"
+        icon="logout"
+        isLoading={isLoggingOut}
+        onConfirm={handleLogout}
+        onCancel={() => setLogoutConfirmOpen(false)}
+      />
     </div>
   )
 }

@@ -13,6 +13,7 @@ import {
 import { Button } from "@/components/base/buttons/button"
 import { Badge } from "@/components/base/badges/badges"
 import { AdminShell } from "@/components/admin/admin-shell"
+import { ConfirmDialog } from "@/components/admin/confirm-dialog"
 import { Testimonial } from "@/types"
 
 const DEFAULT_AVATAR = encodeURI("/—Pngtree—user avatar placeholder.png")
@@ -54,6 +55,10 @@ export default function AdminTestimonialsPage() {
   const [isSaving, setIsSaving] = useState(false)
   const [isUploadingAvatar, setIsUploadingAvatar] = useState(false)
   const [modalError, setModalError] = useState("")
+
+  // Delete confirmation state
+  const [deleteTarget, setDeleteTarget] = useState<Testimonial | null>(null)
+  const [isDeleting, setIsDeleting] = useState(false)
 
   const fetchTestimonials = useCallback(async () => {
     setIsLoading(true)
@@ -259,17 +264,21 @@ export default function AdminTestimonialsPage() {
     }
   }
 
-  const handleDelete = async (id: number) => {
-    if (!confirm("Are you sure you want to delete this testimonial?")) return
+  const handleDeleteConfirmed = async () => {
+    if (!deleteTarget?.id) return
+    setIsDeleting(true)
     try {
-      const res = await fetch(`/api/admin/testimonials?id=${id}`, {
+      const res = await fetch(`/api/admin/testimonials?id=${deleteTarget.id}`, {
         method: "DELETE",
       })
       if (res.ok) {
-        setTestimonials((prev) => prev.filter((t) => t.id !== id))
+        setTestimonials((prev) => prev.filter((t) => t.id !== deleteTarget.id))
+        setDeleteTarget(null)
       }
     } catch (err) {
       console.error(err)
+    } finally {
+      setIsDeleting(false)
     }
   }
 
@@ -446,7 +455,7 @@ export default function AdminTestimonialsPage() {
                         </Button>
                         <button
                           type="button"
-                          onClick={() => t.id && handleDelete(t.id)}
+                          onClick={() => setDeleteTarget(t)}
                           className="p-1.5 text-gray-400 hover:text-red-600 rounded-lg transition-colors cursor-pointer"
                           aria-label="Delete review"
                         >
@@ -636,6 +645,24 @@ export default function AdminTestimonialsPage() {
           </>
         )}
       </dialog>
+
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        title="Delete Student Review?"
+        description={
+          <>
+            Are you sure you want to permanently delete the review from{" "}
+            <strong className="text-text-primary">{deleteTarget?.name}</strong>? This cannot be undone.
+          </>
+        }
+        confirmLabel="Yes, Delete"
+        cancelLabel="Cancel"
+        tone="danger"
+        icon="trash"
+        isLoading={isDeleting}
+        onConfirm={handleDeleteConfirmed}
+        onCancel={() => setDeleteTarget(null)}
+      />
     </AdminShell>
   )
 }
